@@ -35,6 +35,16 @@ const getHeaders = (
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit["headers"], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(
+  method: Method,
+  body: unknown,
+  headers: globalThis.Parameters<typeof getHeaders>[number],
+) => ({
+  body: JSON.stringify(body),
+  headers: getHeaders({ "Content-Type": "application/json" }, headers),
+  method,
+});
+
 export const getListRoomsUrl = () => {
   return `/api/v1/rooms`;
 };
@@ -62,9 +72,7 @@ export const createRoom = async (
 ): Promise<Room> => {
   return orvalFetch<Room>(getCreateRoomUrl(), {
     ...options,
-    body: JSON.stringify(createRoomRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", createRoomRequest, options?.headers),
   });
 };
 
@@ -96,9 +104,7 @@ export const updateRoom = async (
 ): Promise<Room> => {
   return orvalFetch<Room>(getUpdateRoomUrl(id), {
     ...options,
-    body: JSON.stringify(updateRoomRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "PATCH",
+    ...jsonRequestOptions("PATCH", updateRoomRequest, options?.headers),
   });
 };
 
@@ -117,9 +123,7 @@ export const addRoomAlias = async (
 ): Promise<RoomAlias> => {
   return orvalFetch<RoomAlias>(getAddRoomAliasUrl(id), {
     ...options,
-    body: JSON.stringify(addRoomAliasRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", addRoomAliasRequest, options?.headers),
   });
 };
 

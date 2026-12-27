@@ -48,6 +48,16 @@ const getHeaders = (
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit["headers"], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(
+  method: Method,
+  body: unknown,
+  headers: globalThis.Parameters<typeof getHeaders>[number],
+) => ({
+  body: JSON.stringify(body),
+  headers: getHeaders({ "Content-Type": "application/json" }, headers),
+  method,
+});
+
 export const getLoginUrl = () => {
   return `/api/v1/auth/login`;
 };
@@ -59,9 +69,7 @@ export const getLoginUrl = () => {
 export const login = async (loginRequest: LoginRequest, options?: Parameters<typeof orvalFetch>[1]): Promise<void> => {
   return orvalFetch<void>(getLoginUrl(), {
     ...options,
-    body: JSON.stringify(loginRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", loginRequest, options?.headers),
   });
 };
 
@@ -138,9 +146,7 @@ export const changePassword = async (
 ): Promise<void> => {
   return orvalFetch<void>(getChangePasswordUrl(), {
     ...options,
-    body: JSON.stringify(changePasswordRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "PUT",
+    ...jsonRequestOptions("PUT", changePasswordRequest, options?.headers),
   });
 };
 
@@ -173,9 +179,7 @@ export const confirmTOTP = async (
 ): Promise<void> => {
   return orvalFetch<void>(getConfirmTOTPUrl(), {
     ...options,
-    body: JSON.stringify(confirmTOTPRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", confirmTOTPRequest, options?.headers),
   });
 };
 
@@ -192,9 +196,7 @@ export const disableTOTP = async (
 ): Promise<void> => {
   return orvalFetch<void>(getDisableTOTPUrl(), {
     ...options,
-    body: JSON.stringify(disableTOTPRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", disableTOTPRequest, options?.headers),
   });
 };
 
@@ -227,9 +229,7 @@ export const reportClientError = async (
 ): Promise<void> => {
   return orvalFetch<void>(getReportClientErrorUrl(), {
     ...options,
-    body: JSON.stringify(clientErrorReport),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", clientErrorReport, options?.headers),
   });
 };
 
@@ -247,9 +247,7 @@ export const createAdmin = async (
 ): Promise<void> => {
   return orvalFetch<void>(getCreateAdminUrl(), {
     ...options,
-    body: JSON.stringify(createAdminRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", createAdminRequest, options?.headers),
   });
 };
 
@@ -267,8 +265,6 @@ export const checkReachability = async (
 ): Promise<Reachability> => {
   return orvalFetch<Reachability>(getCheckReachabilityUrl(), {
     ...options,
-    body: JSON.stringify(checkReachabilityRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", checkReachabilityRequest, options?.headers),
   });
 };
