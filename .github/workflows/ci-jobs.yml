@@ -74,14 +74,14 @@ jobs:
       - name: hadolint
         run: |
           for f in Dockerfile Dockerfile.goreleaser; do
-            docker run --rm -i hadolint/hadolint:v2.15.1 hadolint - < "$f"
+            docker run --rm -i hadolint/hadolint:v2.18.0 hadolint - < "$f"
           done
 
       # Only what ships: Encore's go.mod and the web interface's production dependencies. Build and test tooling is left out; see .osv-scanner.toml.
       - name: osv-scanner
         run: |
           pnpm -C web sbom --sbom-format cyclonedx --prod --lockfile-only > "${RUNNER_TEMP}/web.cdx.json"
-          docker run --rm -v "$PWD:/repo:ro" -v "${RUNNER_TEMP}:/sbom:ro" -w /repo ghcr.io/google/osv-scanner:v2.7.1 \
+          docker run --rm -v "$PWD:/repo:ro" -v "${RUNNER_TEMP}:/sbom:ro" -w /repo ghcr.io/google/osv-scanner:v2.8.1 \
             scan source --config .osv-scanner.toml -L go.mod -L /sbom/web.cdx.json
 
       # Preinstalled on GitHub's Ubuntu runners.
@@ -89,10 +89,10 @@ jobs:
         run: shellcheck --format=gcc docker/root/etc/s6-overlay/s6-rc.d/encore/run docker/root/etc/s6-overlay/scripts/adduser docker/root/etc/s6-overlay/scripts/encoresetup .github/scripts/*.sh
 
       - name: trufflehog
-        run: docker run --rm -v "$PWD:/repo:ro" -w /repo trufflesecurity/trufflehog:3.100.1 --fail --no-update --log-level=-1 filesystem -x .trufflehog .
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo trufflesecurity/trufflehog:3.101.0 --fail --no-update --log-level=-1 filesystem -x .trufflehog .
 
       - name: typos
-        run: pipx run typos==1.52.2 --format brief
+        run: pipx run typos==1.53.0 --format brief
 
       - name: yamllint
         run: pipx run yamllint==1.38.0 --strict --format github .
