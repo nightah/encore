@@ -427,7 +427,7 @@ jobs:
           # Uncached: gremlins times every mutant against its coverage run, and one served from the test cache in ~0s times every mutant out (go-gremlins/gremlins#267).
           GOFLAGS: -count=1
         run: |
-          go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0
+          go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.10.2
           # mutation-go.sh stands in for go, so a mutant that doesn't compile is NOT VIABLE rather than KILLED (go-gremlins/gremlins#321).
           MUTATION_GO="$(command -v go)"
           export MUTATION_GO
