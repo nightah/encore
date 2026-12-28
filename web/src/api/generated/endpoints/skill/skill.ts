@@ -48,6 +48,16 @@ const getHeaders = (
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit["headers"], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(
+  method: Method,
+  body: unknown,
+  headers: globalThis.Parameters<typeof getHeaders>[number],
+) => ({
+  body: JSON.stringify(body),
+  headers: getHeaders({ "Content-Type": "application/json" }, headers),
+  method,
+});
+
 export const getLwaCallbackUrl = (params?: LwaCallbackParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -150,9 +160,7 @@ export const setAmazonCredentials = async (
 ): Promise<void> => {
   return orvalFetch<void>(getSetAmazonCredentialsUrl(), {
     ...options,
-    body: JSON.stringify(setAmazonCredentialsRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "PUT",
+    ...jsonRequestOptions("PUT", setAmazonCredentialsRequest, options?.headers),
   });
 };
 
@@ -170,9 +178,7 @@ export const pasteAmazonAuthorization = async (
 ): Promise<void> => {
   return orvalFetch<void>(getPasteAmazonAuthorizationUrl(), {
     ...options,
-    body: JSON.stringify(pasteAmazonAuthorizationRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", pasteAmazonAuthorizationRequest, options?.headers),
   });
 };
 
@@ -190,9 +196,7 @@ export const updateSkillContent = async (
 ): Promise<SkillInfo> => {
   return orvalFetch<SkillInfo>(getUpdateSkillContentUrl(), {
     ...options,
-    body: JSON.stringify(updateSkillContentRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "PUT",
+    ...jsonRequestOptions("PUT", updateSkillContentRequest, options?.headers),
   });
 };
 
@@ -210,9 +214,7 @@ export const deploySkill = async (
 ): Promise<Accepted> => {
   return orvalFetch<Accepted>(getDeploySkillUrl(), {
     ...options,
-    body: JSON.stringify(deploySkillRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", deploySkillRequest, options?.headers),
   });
 };
 
@@ -259,8 +261,6 @@ export const updateSkillSettings = async (
 ): Promise<SkillInfo> => {
   return orvalFetch<SkillInfo>(getUpdateSkillSettingsUrl(), {
     ...options,
-    body: JSON.stringify(skillSettingsInput),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "PUT",
+    ...jsonRequestOptions("PUT", skillSettingsInput, options?.headers),
   });
 };

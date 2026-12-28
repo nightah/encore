@@ -42,6 +42,16 @@ const getHeaders = (
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit["headers"], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(
+  method: Method,
+  body: unknown,
+  headers: globalThis.Parameters<typeof getHeaders>[number],
+) => ({
+  body: JSON.stringify(body),
+  headers: getHeaders({ "Content-Type": "application/json" }, headers),
+  method,
+});
+
 export const getListLibrariesUrl = () => {
   return `/api/v1/libraries`;
 };
@@ -70,9 +80,7 @@ export const groupLibrary = async (
 ): Promise<Library> => {
   return orvalFetch<Library>(getGroupLibraryUrl(), {
     ...options,
-    body: JSON.stringify(groupLibraryRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", groupLibraryRequest, options?.headers),
   });
 };
 
@@ -90,9 +98,7 @@ export const updateLibrary = async (
 ): Promise<Library> => {
   return orvalFetch<Library>(getUpdateLibraryUrl(id), {
     ...options,
-    body: JSON.stringify(updateLibraryRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "PATCH",
+    ...jsonRequestOptions("PATCH", updateLibraryRequest, options?.headers),
   });
 };
 
@@ -140,8 +146,6 @@ export const splitLibrary = async (
 ): Promise<void> => {
   return orvalFetch<void>(getSplitLibraryUrl(id), {
     ...options,
-    body: JSON.stringify(splitLibraryRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", splitLibraryRequest, options?.headers),
   });
 };

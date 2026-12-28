@@ -44,6 +44,16 @@ const getHeaders = (
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit["headers"], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(
+  method: Method,
+  body: unknown,
+  headers: globalThis.Parameters<typeof getHeaders>[number],
+) => ({
+  body: JSON.stringify(body),
+  headers: getHeaders({ "Content-Type": "application/json" }, headers),
+  method,
+});
+
 export const getListDiscoveredKodiUrl = () => {
   return `/api/v1/kodi/discovered`;
 };
@@ -87,9 +97,7 @@ export const createKodiInstance = async (
 ): Promise<Instance> => {
   return orvalFetch<Instance>(getCreateKodiInstanceUrl(), {
     ...options,
-    body: JSON.stringify(instanceInput),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", instanceInput, options?.headers),
   });
 };
 
@@ -137,9 +145,7 @@ export const updateKodiInstance = async (
 ): Promise<Instance> => {
   return orvalFetch<Instance>(getUpdateKodiInstanceUrl(id), {
     ...options,
-    body: JSON.stringify(instanceInput),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "PATCH",
+    ...jsonRequestOptions("PATCH", instanceInput, options?.headers),
   });
 };
 

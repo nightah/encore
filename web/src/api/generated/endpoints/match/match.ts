@@ -41,6 +41,16 @@ const getHeaders = (
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit["headers"], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(
+  method: Method,
+  body: unknown,
+  headers: globalThis.Parameters<typeof getHeaders>[number],
+) => ({
+  body: JSON.stringify(body),
+  headers: getHeaders({ "Content-Type": "application/json" }, headers),
+  method,
+});
+
 export const getListAliasesUrl = (params: ListAliasesParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -82,9 +92,7 @@ export const createAlias = async (
 ): Promise<TitleAlias> => {
   return orvalFetch<TitleAlias>(getCreateAliasUrl(), {
     ...options,
-    body: JSON.stringify(createAliasRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", createAliasRequest, options?.headers),
   });
 };
 
@@ -116,8 +124,6 @@ export const testMatch = async (
 ): Promise<MatchResult> => {
   return orvalFetch<MatchResult>(getTestMatchUrl(), {
     ...options,
-    body: JSON.stringify(testMatchRequest),
-    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
-    method: "POST",
+    ...jsonRequestOptions("POST", testMatchRequest, options?.headers),
   });
 };
