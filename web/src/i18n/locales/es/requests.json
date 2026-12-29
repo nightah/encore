@@ -17,10 +17,10 @@
     "note": "Nota",
     "replay": "Repetir (simulación)",
     "replayResult": {
-      "defaultTarget": "No se nombró ninguna habitación, así que la instancia de Kodi predeterminada.",
+      "defaultTarget": "",
       "label": "Resultado de la repetición",
       "noCalls": "Ninguna llamada a Kodi.",
-      "searchedFor": "Se buscó «{{query}}».",
+      "searchedFor": "",
       "title": "Repetición con el índice actual (sin tocar Kodi)",
       "topMatch": "Mejor coincidencia: {{title}}, {{score}}.",
       "wouldCall": "Llamaría a",
