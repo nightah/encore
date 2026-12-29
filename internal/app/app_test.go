@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -35,6 +36,16 @@ type harness struct {
 	kodi    *fakekodi.Server
 	handler *alexa.Handler
 }
+
+// embeddedSpeech loads the shipped model once for the package's tests: it is read-only, and building it takes seconds under the race detector.
+var embeddedSpeech = sync.OnceValues(func() (*alexa.Speech, error) {
+	src, err := skillmodel.Load(i18n.FS)
+	if err != nil {
+		return nil, err
+	}
+
+	return alexa.NewSpeech(src, slog.New(slog.DiscardHandler))
+})
 
 func newHarness(t *testing.T, def bool) *harness {
 	t.Helper()
@@ -74,10 +85,7 @@ func startHarness(t *testing.T, tune tuning, kodi config.KodiInstance) *harness 
 		assert.NoError(t, a.Close())
 	})
 
-	src, err := skillmodel.Load(i18n.FS)
-	require.NoError(t, err)
-
-	speech, err := alexa.NewSpeech(src, log)
+	speech, err := embeddedSpeech()
 	require.NoError(t, err)
 
 	h := &alexa.Handler{Service: actions.NewService(log), Speech: speech, Targets: a, Recorder: a.Recorder(), Log: log}
@@ -88,14 +96,8 @@ func startHarness(t *testing.T, tune tuning, kodi config.KodiInstance) *harness 
 func (h *harness) waitIndexed(t *testing.T) {
 	t.Helper()
 
-	h.app.mu.RLock()
-	defer h.app.mu.RUnlock()
-
-	require.Len(t, h.app.instances, 1)
-
-	for _, inst := range h.app.instances {
-		settled(t, func() bool { return inst.Index.Len() > 0 }, "the library is indexed")
-	}
+	inst := h.instance(t)
+	settled(t, func() bool { return inst.Index.Len() > 0 }, "the library is indexed")
 }
 
 func (h *harness) say(t *testing.T, intent, slot, value string) alexa.ResponseEnvelope {

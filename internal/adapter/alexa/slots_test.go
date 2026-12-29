@@ -3,7 +3,6 @@ package alexa
 import (
 	"bytes"
 	"encoding/json"
-	"log/slog"
 	"strings"
 	"testing"
 	"time"
@@ -11,10 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nightah/encore/i18n"
 	"github.com/nightah/encore/internal/core/actions"
 	"github.com/nightah/encore/internal/core/media"
-	"github.com/nightah/encore/internal/skillmodel"
 )
 
 func TestParseDuration(t *testing.T) {
@@ -242,11 +239,7 @@ func TestRoomGroup(t *testing.T) {
 }
 
 func TestRoomSplits(t *testing.T) {
-	src, err := skillmodel.Load(i18n.FS)
-	require.NoError(t, err)
-
-	speech, err := NewSpeech(src, slog.New(slog.DiscardHandler))
-	require.NoError(t, err)
+	speech := sharedSpeech(t)
 
 	testCases := []struct {
 		name     string
@@ -280,11 +273,7 @@ func TestRoomSplits(t *testing.T) {
 }
 
 func TestReinterpret(t *testing.T) {
-	src, err := skillmodel.Load(i18n.FS)
-	require.NoError(t, err)
-
-	speech, err := NewSpeech(src, slog.New(slog.DiscardHandler))
-	require.NoError(t, err)
+	speech := sharedSpeech(t)
 
 	type want struct {
 		intent string

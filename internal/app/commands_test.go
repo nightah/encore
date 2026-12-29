@@ -83,7 +83,9 @@ func TestWakeInstance(t *testing.T) {
 		require.NoError(t, h.app.WakeInstance(ctx, inst.id, time.Second))
 		assert.Zero(t, sent.count(), "an awake Kodi isn't sent a packet")
 
+		settled(t, func() bool { return inst.Client.Transport().Connected() })
 		h.kodi.Close()
+		settled(t, func() bool { return !inst.Client.Transport().Connected() })
 
 		// Packets go out at once and then every five seconds, the default, until the budget runs out.
 		const budget = 12 * time.Second

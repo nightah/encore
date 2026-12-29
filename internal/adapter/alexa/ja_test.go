@@ -2,26 +2,19 @@ package alexa
 
 import (
 	"bytes"
-	"log/slog"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nightah/encore/i18n"
 	"github.com/nightah/encore/internal/core/actions"
-	"github.com/nightah/encore/internal/skillmodel"
 )
 
 func japaneseSpeech(t *testing.T) *Speech {
 	t.Helper()
 
-	src, err := skillmodel.Load(i18n.FS)
-	require.NoError(t, err)
-
-	speech, err := NewSpeech(src, slog.New(slog.DiscardHandler))
-	require.NoError(t, err)
+	speech := sharedSpeech(t)
 
 	return speech
 }
