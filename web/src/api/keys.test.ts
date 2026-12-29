@@ -35,6 +35,14 @@ describe("query keys", () => {
     expect(reached(keys.requests, [...lists, keys.request(7)])).toEqual(lists);
   });
 
+  it("keep the stats apart from the request lists the event stream prepends to", () => {
+    expect(reached(keys.requests, [keys.requestStats(7)])).toEqual([]);
+    expect(reached(keys.stats, [keys.requestStats(1), keys.requestStats(7), keys.requestList({})])).toEqual([
+      keys.requestStats(1),
+      keys.requestStats(7),
+    ]);
+  });
+
   it("keep reachability checks per address", () => {
     expect(keys.reachability("https://encore.example.net")).not.toEqual(keys.reachability("https://other.example"));
     expect(reached(["setup", "reachability"], [keys.reachability("https://a.example"), keys.auth])).toEqual([

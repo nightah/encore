@@ -133,6 +133,14 @@ describe("request events", () => {
     expect(ids).not.toContain(1);
   });
 
+  it("counts the stats again for an Echo's request but not the simulator's", () => {
+    queryClient.setQueryData(keys.requestStats(7), {});
+    emit("request", request(1, { simulated: true }));
+    expect(queryClient.getQueryState(keys.requestStats(7))?.isInvalidated).toBe(false);
+    emit("request", request(2));
+    expect(queryClient.getQueryState(keys.requestStats(7))?.isInvalidated).toBe(true);
+  });
+
   it("leaves the simulator's requests and repeats out of the overview", () => {
     queryClient.setQueryData(keys.overview, overview({ recent_requests: [request(1)] }));
     emit("request", request(2, { simulated: true }));

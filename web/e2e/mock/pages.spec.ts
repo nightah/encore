@@ -95,3 +95,15 @@ test("settings shows the right fields for each sign-in method", async ({ page })
   await page.reload();
   await expect(page.getByRole("radio", { name: /Trusted proxy headers/ })).toBeChecked();
 });
+
+test("the usage charts' tables are only read out", async ({ page }) => {
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Request log" }).click();
+  await page.getByRole("link", { name: "Usage stats" }).click();
+
+  for (const name of ["Requests over time", "By hour of day"]) {
+    const table = page.getByRole("table", { name });
+    await expect(table).toBeAttached();
+    // Browsers size a table to its content whatever its width, so the hiding has to be on a box around it.
+    expect(await table.evaluate((el) => el.closest(".sr-only")?.getBoundingClientRect().width)).toBe(1);
+  }
+});

@@ -1,6 +1,9 @@
 package api
 
-import "time"
+import (
+	"slices"
+	"time"
+)
 
 // Prefix is where the API is mounted, relative to the base path.
 const Prefix = "/api/v1"
@@ -136,3 +139,21 @@ const searchModeInherit = "inherit"
 
 // skinTimeout caps how long the instance page waits for Kodi to say which skin it runs.
 const skinTimeout = 5 * time.Second
+
+// statsHours is how many hours a day of usage stats has, and how many the last-24-hours view counts.
+const statsHours = 24
+
+// statsTitleSlots are the slots the usage stats look for a title in: titleSlots and live TV's channel.
+var statsTitleSlots = append(slices.Clone(titleSlots), "Channel")
+
+// Layouts of a usage stats bucket's wall-clock start, and of the server's unnamed time zone.
+const (
+	statsLocalLayout  = "2006-01-02T15:04"
+	statsOffsetLayout = "UTC-07:00"
+)
+
+// Usage stats buckets.
+const (
+	bucketHour = "hour"
+	bucketDay  = "day"
+)

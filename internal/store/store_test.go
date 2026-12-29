@@ -423,6 +423,7 @@ func TestClosedDatabaseErrors(t *testing.T) {
 		{name: "ShouldFailRequestLogPrune", have: func() error { return db.RequestLog().Prune(ctx) }},
 		{name: "ShouldFailRequestLogList", have: func() error { return ignore(db.RequestLog().List(ctx, RequestLogQuery{})) }},
 		{name: "ShouldFailRequestLogGet", have: func() error { return ignore(db.RequestLog().Get(ctx, 1)) }},
+		{name: "ShouldFailRequestLogStats", have: func() error { return ignore(db.RequestLog().Stats(ctx, RequestStatsQuery{})) }},
 	}
 
 	for _, tc := range testCases {

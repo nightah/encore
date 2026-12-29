@@ -71,6 +71,50 @@
     "retention": "直近 500 件または 7 日分を保持"
   },
   "newRequest": "{{device}}から新しいリクエスト{{heard}}",
+  "stats": {
+    "busiestHour": "最も多い時間帯",
+    "chart": {
+      "failed": "失敗",
+      "period": "期間",
+      "requests": "リクエスト"
+    },
+    "description": "リクエストログから集計しています。デプロイ中の Amazon シミュレーターからのリクエストは含みません。",
+    "devices": {
+      "forgotten": "削除された Echo",
+      "title": "Echo デバイス",
+      "unnamed": "名前のない Echo"
+    },
+    "empty": {
+      "body": "この期間のリクエストはありません。Echo が Encore と話すとここに表示されます。",
+      "title": "まだリクエストがありません"
+    },
+    "failed": "失敗",
+    "hourOfDay": {
+      "hour": "時",
+      "title": "時間帯別"
+    },
+    "intents": "よく使われるインテント",
+    "link": "利用統計",
+    "loading": "リクエストを集計中…",
+    "outcomes": "結果",
+    "overTime": "リクエストの推移",
+    "range": {
+      "day": "24 時間",
+      "label": "期間",
+      "threeDays": "3 日",
+      "week": "7 日"
+    },
+    "requests": "リクエスト",
+    "rooms": {
+      "none": "部屋なし",
+      "title": "部屋"
+    },
+    "share": "{{total}} 件中 {{value}} 件",
+    "success": "成功率",
+    "title": "利用統計",
+    "titles": "よくリクエストされるタイトル",
+    "zone": "日付と時刻は {{timezone}} の時間です。"
+  },
   "title": "リクエストログ",
   "unnamedDevice": "名前のない Echo"
 }

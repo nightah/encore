@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { Heard, heardSuffix } from "@components/Heard";
+import { Heard } from "@components/Heard";
+import { heardSuffix } from "@components/requestLabels";
 
 describe("Heard", () => {
   it("quotes what Alexa heard", () => {

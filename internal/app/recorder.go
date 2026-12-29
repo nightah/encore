@@ -82,9 +82,9 @@ func toRow(e alexa.LogEntry) store.RequestLogEntry {
 	kodi := min(kodiTime(e.KodiCalls), max(0, e.Duration-e.Verify-e.MatchTime))
 	row.Timing, _ = json.Marshal(loggedTiming{VerifyMS: e.Verify.Milliseconds(), MatchMS: e.MatchTime.Milliseconds(), KodiMS: kodi.Milliseconds()})
 
-	if e.Match != nil || e.Target != "" || e.Err != nil || e.Note != "" {
+	if e.Match != nil || e.Target != "" || e.Err != nil || e.Note != "" || e.Played != "" {
 		m := summariseMatch(e.Match, e.Target, e.Via, e.Err)
-		m.Note = e.Note
+		m.Note, m.Played = e.Note, e.Played
 		row.Match, _ = json.Marshal(m)
 	}
 

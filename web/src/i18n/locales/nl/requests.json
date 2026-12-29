@@ -71,6 +71,50 @@
     "retention": "laatste 500 verzoeken of 7 dagen bewaard"
   },
   "newRequest": "Nieuw verzoek van {{device}}{{heard}}",
+  "stats": {
+    "busiestHour": "Drukste uur",
+    "chart": {
+      "failed": "Mislukt",
+      "period": "Periode",
+      "requests": "Verzoeken"
+    },
+    "description": "Geteld uit het verzoekenlogboek. Verzoeken van Amazons simulator tijdens een implementatie tellen niet mee.",
+    "devices": {
+      "forgotten": "Vergeten Echo's",
+      "title": "Echo-apparaten",
+      "unnamed": "Naamloze Echo"
+    },
+    "empty": {
+      "body": "In deze periode is niets gevraagd. Verzoeken verschijnen hier zodra Echo's met Encore praten.",
+      "title": "Nog geen verzoeken"
+    },
+    "failed": "Mislukt",
+    "hourOfDay": {
+      "hour": "Uur",
+      "title": "Per uur van de dag"
+    },
+    "intents": "Meest gebruikte intents",
+    "link": "Gebruiksstatistieken",
+    "loading": "Verzoeken tellen…",
+    "outcomes": "Resultaten",
+    "overTime": "Verzoeken door de tijd",
+    "range": {
+      "day": "24 uur",
+      "label": "Periode",
+      "threeDays": "3 dagen",
+      "week": "7 dagen"
+    },
+    "requests": "Verzoeken",
+    "rooms": {
+      "none": "Geen ruimte",
+      "title": "Ruimtes"
+    },
+    "share": "{{value}} van {{total}}",
+    "success": "Slagingspercentage",
+    "title": "Gebruiksstatistieken",
+    "titles": "Meest gevraagde titels",
+    "zone": "Dagen en uren in de tijdzone {{timezone}}."
+  },
   "title": "Verzoekenlogboek",
   "unnamedDevice": "een naamloze Echo"
 }

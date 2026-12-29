@@ -3,9 +3,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "@i18n/index";
+
+import { readCspNonce } from "@lib/cspNonce";
 import { installErrorReporting } from "@lib/reportError";
 import { installStaleModuleReload } from "@lib/staleReload";
-import { App, readCspNonce } from "@src/App";
+import { App } from "@src/App";
 import { createAppRouter, createQueryClient } from "@src/router";
 import { initTheme } from "@theme/store";
 import "@styles/index.css";

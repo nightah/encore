@@ -150,3 +150,40 @@ export function hostPort(url: string): string {
     return url;
   }
 }
+
+/** "97%". */
+export function formatPercent(fraction: number): string {
+  return cached("percent", (l) => new Intl.NumberFormat(l, { maximumFractionDigits: 0, style: "percent" })).format(
+    fraction,
+  );
+}
+
+const walls = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * A stats bucket's wall-clock start, as the server counted it ("2026-11-12T14:00"): "14:00" for an hour, "Thu 12 Nov" for a day. The server sends the wall clock so the browser never guesses the zone.
+ *
+ * `short` is the axis's label for a day: the day of the month alone, which seven fit side by side on a phone.
+ */
+export function formatBucket(wall: string, bucket: "hour" | "day", short = false): string {
+  const lang = locale();
+  const kind = bucket === "hour" ? "hour" : short ? "short" : "day";
+  const key = `${lang}|${kind}`;
+  let format = walls.get(key);
+  if (!format) {
+    const options: Record<typeof kind, Intl.DateTimeFormatOptions> = {
+      day: { day: "numeric", month: "short", weekday: "short" },
+      hour: { hour: "2-digit", hourCycle: "h23", minute: "2-digit" },
+      short: { day: "numeric" },
+    };
+    // The wall clock is read as UTC and shown in UTC, so it comes out as it went in.
+    format = new Intl.DateTimeFormat(lang, { ...options[kind], timeZone: "UTC" });
+    walls.set(key, format);
+  }
+  return format.format(new Date(`${wall}:00Z`));
+}
+
+/** An hour of the day, "14:00", in the page's numerals. */
+export function formatHour(hour: number): string {
+  return formatBucket(`1970-01-01T${String(hour).padStart(2, "0")}:00`, "hour");
+}

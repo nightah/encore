@@ -18,9 +18,12 @@ export const keys = {
   recent: (libraryId: number, limit: number) => ["libraries", libraryId, "recent", limit] as const,
   request: (id: number) => ["requests", "detail", id] as const,
   requestList: (filters: RequestFilters) => ["requests", "list", filters] as const,
+  requestStats: (days: number) => ["requests", "stats", days] as const,
   requests: ["requests", "list"] as const,
   rooms: ["rooms"] as const,
   settings: ["settings"] as const,
   skill: ["skill"] as const,
   skinProfiles: ["kodi", "skin-profiles"] as const,
+  // Beside the request lists (keys.requests), which the event stream prepends to: stats are counted again instead.
+  stats: ["requests", "stats"] as const,
 };

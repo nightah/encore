@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, skipToken, useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 
-import { getRequest, listRequests, replayRequest } from "@api/generated/endpoints/requests/requests";
+import { getRequest, getRequestStats, listRequests, replayRequest } from "@api/generated/endpoints/requests/requests";
 import type { RequestPage, RequestSummaryOutcome } from "@api/generated/model";
 import { keys } from "@api/keys";
 
@@ -48,4 +48,12 @@ export function useRequest(id: number | undefined) {
 
 export function useReplayRequest() {
   return useMutation({ meta: { inline: true }, mutationFn: (id: number) => replayRequest(id) });
+}
+
+/** Usage stats over the last `days` days of the request log. */
+export function useRequestStats(days: number) {
+  return useQuery({
+    queryFn: ({ signal }) => getRequestStats({ days }, { signal }),
+    queryKey: keys.requestStats(days),
+  });
 }

@@ -34,6 +34,21 @@ Opening an entry shows:
 
 A new Echo's Alexa device ID (`amzn1.ask.device.…`) is shown here too, for when you [declare devices in config](/encore/guides/echo-devices/#declare-rooms-and-devices-in-config).
 
+## Usage stats
+
+**Usage stats**, opened from the button on the Request log page, counts what the request log holds over the last 24 hours, 3 days or 7 days:
+
+- the number of requests, the success rate, the failures and the busiest hour of the day;
+- **Requests over time**, by the hour for the last 24 hours and by the day for longer ranges, with each bar's failures at its foot;
+- **By hour of day**, every day in the range added up hour by hour, to show when the household talks to Encore;
+- the **outcomes**, named as in the log;
+- the ten **most requested titles** and **most used intents**. A request that played something counts under the title it played; any other counts under what Alexa heard. When Encore asks which one you meant, only your answer counts. Spellings that differ only in case count as one;
+- the requests from each **Echo device** and each **room**. Echos Encore no longer knows count together, as do Echos in no room.
+
+Days and hours are counted in the timezone set under **Settings → General**, or the server's when none is set. Requests from Amazon's simulator during a [deploy](/encore/guides/deploy-skill/) are left out. The stats count again as new requests arrive.
+
+Because the log keeps at most 500 requests, a busy household's oldest days may be cut short. Each chart has a table behind it that screen readers read out. The same counts come from `GET /api/v1/requests/stats` in the [API](/encore/reference/api/endpoints/).
+
 ## Retention
 
 Encore keeps the most recent 500 requests and nothing older than seven days, whichever limit is reached first. The log lives in Encore's database, so it is included in [backups](/encore/guides/storage/#backups).

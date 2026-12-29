@@ -35,6 +35,7 @@ import type {
   Replay,
   RequestDetail,
   RequestPage,
+  RequestStats,
   RequestSummary,
   Room,
   RoomAlias,
@@ -59,6 +60,7 @@ import { mockArt } from "@mocks/art";
 import { type MockDb, SKIN_PROFILES, type Scenario } from "@mocks/data";
 import { createDb } from "@mocks/db";
 import { fuzzyMatch } from "@mocks/requests";
+import { requestStats } from "@mocks/stats";
 import { basePath } from "@src/basePath";
 
 /**
@@ -1293,6 +1295,13 @@ export const handlers = [
       items: page.map(summary),
       next_before: items.length > limit ? (page.at(-1)?.id ?? null) : null,
     });
+  }),
+
+  http.get(`${API}/requests/stats`, ({ request }) => {
+    const denied = guard(request);
+    if (denied) return denied;
+    const days = Number(new URL(request.url).searchParams.get("days") ?? 7);
+    return json<RequestStats>(requestStats(db.requests, db.devices, db.rooms, days));
   }),
 
   http.get(`${API}/requests/:id`, ({ request, params }) => {

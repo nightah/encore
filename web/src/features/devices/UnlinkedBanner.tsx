@@ -7,7 +7,7 @@ import { errorMessage } from "@api/client";
 import { useUpdateDevice } from "@api/devices";
 import type { Device, Instance } from "@api/generated/model";
 import { listRequests } from "@api/requests";
-import { heardSuffix } from "@components/Heard";
+import { heardSuffix } from "@components/requestLabels";
 import { Button } from "@components/ui/Button";
 import { cn } from "@components/ui/cn";
 import { Field, Input, Select } from "@components/ui/Field";

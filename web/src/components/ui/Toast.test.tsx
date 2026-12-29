@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { ToastProvider, notifySuccess } from "@components/ui/Toast";
+import { notifySuccess } from "@components/ui/notify";
+import { ToastProvider } from "@components/ui/Toast";
 import { setLanguage } from "@i18n/index";
 
 /** Drags the toast sideways by dx pixels and lets go. */

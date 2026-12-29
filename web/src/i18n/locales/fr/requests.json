@@ -71,6 +71,50 @@
     "retention": "500 dernières requêtes ou 7 jours conservés"
   },
   "newRequest": "Nouvelle requête de {{device}}{{heard}}",
+  "stats": {
+    "busiestHour": "Heure la plus chargée",
+    "chart": {
+      "failed": "Échouées",
+      "period": "Période",
+      "requests": "Requêtes"
+    },
+    "description": "Compté à partir du journal des requêtes. Les requêtes du simulateur d'Amazon pendant un déploiement ne sont pas comptées.",
+    "devices": {
+      "forgotten": "Echos oubliés",
+      "title": "Appareils Echo",
+      "unnamed": "Echo sans nom"
+    },
+    "empty": {
+      "body": "Rien n'a été demandé sur cette période. Les requêtes apparaissent ici dès que les Echo parlent à Encore.",
+      "title": "Aucune requête pour l'instant"
+    },
+    "failed": "Échouées",
+    "hourOfDay": {
+      "hour": "Heure",
+      "title": "Par heure de la journée"
+    },
+    "intents": "Intents les plus utilisés",
+    "link": "Statistiques d'utilisation",
+    "loading": "Comptage des requêtes…",
+    "outcomes": "Résultats",
+    "overTime": "Requêtes au fil du temps",
+    "range": {
+      "day": "24 heures",
+      "label": "Période",
+      "threeDays": "3 jours",
+      "week": "7 jours"
+    },
+    "requests": "Requêtes",
+    "rooms": {
+      "none": "Aucune pièce",
+      "title": "Pièces"
+    },
+    "share": "{{value}} sur {{total}}",
+    "success": "Taux de réussite",
+    "title": "Statistiques d'utilisation",
+    "titles": "Titres les plus demandés",
+    "zone": "Jours et heures dans le fuseau {{timezone}}."
+  },
   "title": "Journal des requêtes",
   "unnamedDevice": "un Echo sans nom"
 }

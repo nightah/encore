@@ -5,17 +5,7 @@ import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn, focusRing } from "@components/ui/cn";
-
-/** One manager for the app, so mutation callbacks outside React can show toasts. */
-const toastManager = Toast.createToastManager();
-
-export function notifySuccess(title: string, description?: string) {
-  toastManager.add({ description, title, type: "success" });
-}
-
-export function notifyError(title: string, description?: string) {
-  toastManager.add({ description, priority: "high", timeout: 8000, title, type: "error" });
-}
+import { toastManager } from "@components/ui/notify";
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   return (

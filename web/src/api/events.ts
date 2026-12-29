@@ -89,6 +89,8 @@ function applyEvent<E extends EventName>(queryClient: QueryClient, name: E, payl
           },
         };
       });
+      // Only the stats on screen are counted again, the simulator's requests aside, as the server leaves them out.
+      if (!item.simulated) void queryClient.invalidateQueries({ queryKey: keys.stats });
       if (item.device_id !== null) {
         const known = queryClient.getQueryData<Device[]>(keys.devices)?.some((d) => d.id === item.device_id);
         if (!known) void queryClient.invalidateQueries({ queryKey: keys.devices });

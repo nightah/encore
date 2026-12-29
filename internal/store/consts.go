@@ -48,3 +48,11 @@ const roomColumns = `id, name, kodi_instance_id, created_at, updated_at`
 const secretColumns = `id, key_id, nonce, ciphertext, created_at, updated_at` //nolint:gosec // column names, not a credential
 
 const sessionColumns = `id_hash, username, created_at, expires_at, last_seen_at`
+
+// Request stats defaults.
+const (
+	// DefaultStatsTop is how many intents and titles Stats returns when the query doesn't say.
+	DefaultStatsTop = 10
+	// StatsQuarter is the slice of time Stats counts requests in. Every time zone's offset from UTC is a whole number of quarter hours, so quarters add up to local hours and days in any of them.
+	StatsQuarter = 15 * time.Minute
+)

@@ -2,7 +2,7 @@ import { MutationCache, QueryClient } from "@tanstack/react-query";
 import { type RouterHistory, createRouter } from "@tanstack/react-router";
 
 import { ApiError, errorMessage } from "@api/client";
-import { notifyError, notifySuccess } from "@components/ui/Toast";
+import { notifyError, notifySuccess } from "@components/ui/notify";
 import i18n from "@i18n/index";
 import { basePath } from "@src/basePath";
 import { routeTree } from "@src/routeTree.gen";
