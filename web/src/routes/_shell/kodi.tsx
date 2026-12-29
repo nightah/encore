@@ -19,9 +19,7 @@ export const Route = createFileRoute("/_shell/kodi")({
 });
 
 type DialogState =
-  | { mode: "closed" }
-  | { mode: "add"; prefill?: Partial<InstanceForm> }
-  | { mode: "edit"; instance: Instance };
+  { mode: "closed" } | { mode: "add"; prefill?: Partial<InstanceForm> } | { mode: "edit"; instance: Instance };
 
 function prefillFrom(found: DiscoveredInstance): Partial<InstanceForm> {
   return {
