@@ -115,7 +115,7 @@ func (g *Guide) OnNow(ctx context.Context) ([]media.Channel, error) {
 	}
 
 	g.mu.Lock()
-	if floor := now.Add(guideMin); until.Before(floor) {
+	if floor := now.Add(minGuideTTL); until.Before(floor) {
 		until = floor
 	}
 

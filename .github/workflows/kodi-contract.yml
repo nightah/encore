@@ -74,9 +74,9 @@ jobs:
       - name: Wait for Kodi JSON-RPC
         run: |
           for _ in $(seq 1 90); do
-            if curl -fsS -H 'Content-Type: application/json' \
+            if grep -q pong < <(curl -fsS -H 'Content-Type: application/json' \
                  -d '{"jsonrpc":"2.0","id":1,"method":"JSONRPC.Ping"}' \
-                 "${ENCORE_CONTRACT_KODI_URL}" | grep -q pong; then
+                 "${ENCORE_CONTRACT_KODI_URL}"); then
               echo "Kodi is up"
               exit 0
             fi

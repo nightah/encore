@@ -115,7 +115,7 @@ jobs:
       - name: Wait for Nextcloud
         run: |
           for _ in $(seq 1 90); do
-            if curl -fsS "${NEXTCLOUD_URL}/status.php" | grep -q '"installed":true,"maintenance":false' &&
+            if grep -q '"installed":true,"maintenance":false' < <(curl -fsS "${NEXTCLOUD_URL}/status.php") &&
                curl -fsS -o /dev/null -u "${ENCORE_CONTRACT_WEBDAV_USERNAME}:${ENCORE_CONTRACT_WEBDAV_PASSWORD}" \
                  -X PROPFIND -H 'Depth: 0' "${NEXTCLOUD_WEBDAV_URL}"; then
               echo "Nextcloud is up"
