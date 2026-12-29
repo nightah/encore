@@ -16,6 +16,7 @@ import {
   Timeline,
   WarningsCard,
 } from "@features/skill/SkillPanels";
+import { TryPhraseCard } from "@features/skill/TryPhrase";
 import { deployFraction } from "@features/skill/timeline";
 
 export const Route = createFileRoute("/_shell/alexa-skill")({
@@ -92,6 +93,7 @@ function AlexaSkillPage() {
               <AmazonCard skill={skill} />
             </div>
           </div>
+          <TryPhraseCard skill={skill} />
         </>
       ) : null}
     </Page>

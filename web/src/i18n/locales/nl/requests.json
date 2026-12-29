@@ -17,8 +17,10 @@
     "note": "Notitie",
     "replay": "Opnieuw afspelen (proefrun)",
     "replayResult": {
+      "defaultTarget": "Geen kamer genoemd, dus de standaard Kodi-instantie.",
       "label": "Resultaat van opnieuw afspelen",
       "noCalls": "Geen Kodi-aanroepen.",
+      "searchedFor": "Gezocht naar “{{query}}”.",
       "title": "Opnieuw afspelen tegen de huidige index (Kodi niet aangeraakt)",
       "topMatch": "Beste match: {{title}}, {{score}}.",
       "wouldCall": "Zou aanroepen",

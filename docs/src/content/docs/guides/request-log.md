@@ -30,7 +30,7 @@ Opening an entry shows:
 - the **timing**: how long verifying Alexa's signature, matching and talking to Kodi took, and the total Alexa waited for an answer. Verifying needs Amazon's signing certificate, which Encore downloads once and keeps in memory; on start it fetches the one the last request used, so the first request after a restart doesn't wait for it.
 - the **speech** Alexa was given to say.
 
-**Replay** runs the request again against the current library index without touching Kodi, and shows what Encore would say and which Kodi calls it would make. Use it after adding an [alias](/encore/guides/matching/#aliases) to check the fix.
+**Replay** runs the request again against the current library index without touching Kodi, and shows the words Encore searched for, the Kodi instance and room it would use, what it would say and which Kodi calls it would make. Use it after adding an [alias](/encore/guides/matching/#aliases) to check the fix. To try a phrase nobody has said yet, use [Try a phrase](/encore/guides/deploy-skill/#try-a-phrase) on the Alexa skill page.
 
 A new Echo's Alexa device ID (`amzn1.ask.device.…`) is shown here too, for when you [declare devices in config](/encore/guides/echo-devices/#declare-rooms-and-devices-in-config).
 

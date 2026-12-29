@@ -670,6 +670,7 @@ func (a *API) registerSkill(api huma.API) {
 		})
 
 	a.registerDeploy(api)
+	a.registerTry(api)
 }
 
 func (s *skillService) saveSettings(ctx context.Context, in SkillSettingsInput) error {

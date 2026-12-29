@@ -192,6 +192,9 @@ describe("Request log", () => {
     const result = await screen.findByRole("region", { name: "Replay result" });
     expect(within(result).getByText(/Player.Open/)).toBeInTheDocument();
     expect(within(result).getByText(/Top match: Bluey \(2018\)/)).toBeInTheDocument();
+    expect(within(result).getByText("Searched for “blue y”.")).toBeInTheDocument();
+    expect(within(result).getByText("Kids' room")).toBeInTheDocument();
+    expect(within(result).queryByText("No room named, so the default Kodi instance.")).not.toBeInTheDocument();
     const replay = log.find((r) => r.method === "POST");
     expect(replay?.path).toBe("/requests/1004/replay");
     expect(replay?.csrf).toBe("mock-csrf-token");

@@ -128,6 +128,24 @@
     "serverOnly_one": "<count>{{n}} titel</count> alleen op de server gematcht",
     "serverOnly_other": "<count>{{n}} titels</count> alleen op de server gematcht"
   },
+  "try": {
+    "asking": "Amazon wordt gevraagd…",
+    "considered": "Ook overwogen",
+    "defaultLocale": "Standaardtaalregio",
+    "description": "Typ wat je tegen Alexa zou zeggen en zie wat het model van de geïmplementeerde skill erin hoort, en daarna wat Encore zou doen. Amazon leest de zin zonder Encore aan te roepen, en geen enkele Kodi-instantie wordt aangestuurd.",
+    "dryRun": "Wat Encore zou doen (Kodi niet aangeraakt)",
+    "heard": "Wat Alexa hoorde",
+    "heardIn": "Wat Alexa hoorde ({{locale}})",
+    "locale": "Taalregio",
+    "noIntent": "Het model van de skill herkende geen intent, dus Alexa zou zelf antwoorden.",
+    "notConnected": "Koppel Encore eerst aan je Amazon-ontwikkelaarsaccount: Amazon leest de zin met het model van de geïmplementeerde skill.",
+    "notDeployed": "Implementeer de skill eerst: Amazon leest de zin met het model van de geïmplementeerde skill.",
+    "phrase": "Zin",
+    "placeholder": "speel de volgende aflevering van Bluey",
+    "sessionEnded": "Deze zin verlaat de skill, dus Encore krijgt hem nooit.",
+    "submit": "Proberen",
+    "title": "Een zin proberen"
+  },
   "warnings": {
     "dropped": "{{locale}}: Amazon weigerde deze titels, dus zijn ze weggelaten: {{titles}}",
     "thinned": "{{locale}}: Amazon bouwde het model niet met alle bibliotheektitels, dus is het gebouwd met {{kept}} van {{total}}.",

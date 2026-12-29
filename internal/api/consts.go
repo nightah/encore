@@ -19,6 +19,9 @@ const freshAuth = 15 * time.Minute
 
 const maxImportBytes = 1 << 20
 
+// tryInterval spaces out phrases tried on the Alexa skill page: profileNlu's limit of about two a second is for the whole developer account.
+const tryInterval = time.Second
+
 // keepDeploys is how many deploys are kept in memory for GET /skill/deploy/{id}; the last one is also persisted.
 const keepDeploys = 10
 

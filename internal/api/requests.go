@@ -304,40 +304,44 @@ func (a *API) todayStart(ctx context.Context) time.Time {
 
 // replay runs a logged request through the voice handler again with a target whose commands are recorded instead of sent.
 func (a *API) replay(ctx context.Context, e store.RequestLogEntry) (Replay, error) {
-	if a.opts.Speech == nil || a.opts.Actions == nil {
-		return Replay{}, huma.Error503ServiceUnavailable("replay is not available in this build")
-	}
-
 	var slots map[string]string
 	if len(e.Slots) > 0 {
 		_ = json.Unmarshal(e.Slots, &slots)
 	}
 
+	in := alexa.Intent{Name: e.Intent, Slots: map[string]alexa.Slot{}}
+	for k, v := range slots {
+		in.Slots[k] = alexa.Slot{Name: k, Value: v}
+	}
+
+	if a.opts.Speech == nil || a.opts.Actions == nil {
+		return Replay{}, huma.Error503ServiceUnavailable("replay is not available in this build")
+	}
+
+	return a.dryRun(ctx, in, e.Locale, e.DeviceID, "replay-"+itoa(e.ID)), nil
+}
+
+// dryRun runs an intent through the voice handler, as from deviceID in locale, with a target whose commands are recorded instead of sent. A launch or session end is named by its request type in in.Name. The caller checks that the build has a voice handler (opts.Speech and opts.Actions).
+func (a *API) dryRun(ctx context.Context, in alexa.Intent, locale, deviceID, requestID string) Replay {
 	env := alexa.RequestEnvelope{Version: "1.0"}
 	env.Session.New = true
 	env.Session.SessionID = "replay"
-	env.Context.System.Device.DeviceID = e.DeviceID
-	env.Request.RequestID = "replay-" + itoa(e.ID)
-	env.Request.Locale = e.Locale
+	env.Context.System.Device.DeviceID = deviceID
+	env.Request.RequestID = requestID
+	env.Request.Locale = locale
 	env.Request.Timestamp = a.now().UTC().Format(time.RFC3339)
 
-	switch e.Intent {
+	switch in.Name {
 	case alexa.TypeLaunch, alexa.TypeSessionEnded:
-		env.Request.Type = e.Intent
+		env.Request.Type = in.Name
 	default:
 		env.Request.Type = alexa.TypeIntent
-		env.Request.Intent.Name = e.Intent
-		env.Request.Intent.Slots = map[string]alexa.Slot{}
-
-		for k, v := range slots {
-			env.Request.Intent.Slots[k] = alexa.Slot{Name: k, Value: v}
-		}
+		env.Request.Intent.Name = in.Name
+		env.Request.Intent.Slots = in.Slots
 	}
 
-	body, err := json.Marshal(env)
-	if err != nil {
-		return Replay{}, err
-	}
+	// Only plain fields are set, none of the envelope's raw JSON or attributes, so marshalling can't fail.
+	body, _ := json.Marshal(env)
 
 	run := &app.DryRun{}
 	rec := &captureRecorder{}
@@ -357,7 +361,11 @@ func (a *API) replay(ctx context.Context, e store.RequestLogEntry) (Replay, erro
 	req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/replay", nil)
 	h.ServeBody(w, req, body)
 
-	out := Replay{Speech: rec.entry.Speech, WouldCall: []WouldCall{}}
+	out := Replay{Speech: rec.entry.Speech, Target: rec.entry.Target, WouldCall: []WouldCall{}}
+
+	if v := rec.entry.Via; v.Spoken != "" {
+		out.Via = Some(Via{Spoken: v.Spoken, Kind: v.Kind, Room: v.Room})
+	}
 
 	if m := rec.entry.Match; m != nil {
 		out.Match = Some(matchResult(*m, rec.entry.Target, rec.entry.Err))
@@ -367,7 +375,7 @@ func (a *API) replay(ctx context.Context, e store.RequestLogEntry) (Replay, erro
 		out.WouldCall = append(out.WouldCall, WouldCall{Method: c.Method, Params: c.Params})
 	}
 
-	return out, nil
+	return out
 }
 
 func matchResult(r match.Result, target string, err error) Match {

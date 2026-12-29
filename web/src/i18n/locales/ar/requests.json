@@ -17,8 +17,10 @@
     "note": "ملاحظة",
     "replay": "إعادة التنفيذ (تجريبي)",
     "replayResult": {
+      "defaultTarget": "لم تُذكر غرفة، لذا مثيل Kodi الافتراضي.",
       "label": "نتيجة إعادة التنفيذ",
       "noCalls": "لا توجد استدعاءات لـ Kodi.",
+      "searchedFor": "تم البحث عن «{{query}}».",
       "title": "إعادة التنفيذ على الفهرس الحالي (دون المساس بـ Kodi)",
       "topMatch": "أفضل تطابق: {{title}}، {{score}}.",
       "wouldCall": "سيستدعي",

@@ -153,6 +153,17 @@ With **Deploy skill changes automatically** on under **Settings › Features**, 
 - **Any other failure pauses automatic deploys**, as does a fourth failure in a row: Amazon no longer accepting Encore's authorisation, or a package or model Amazon rejected for a reason it named. The overview shows "Automatic deploys are paused" with Amazon's reason, and the Alexa skill page shows it too. Fix the cause, then deploy by hand: once a deploy succeeds, automatic deploys resume.
 - **Without a configured endpoint**, an automatic deploy reuses the one the skill was last deployed with, since there's no browser request to work it out from. If Encore has no record of it, for example for a skill deployed by an older version, it reads it from the skill at Amazon.
 
+## Try a phrase
+
+**Try a phrase** at the bottom of the Alexa skill page shows how Alexa would read something you'd say, without an Echo. Type the phrase as you'd say it after "Alexa, ask Encore to" (for example "play the next episode of Bluey"), choose a locale or keep the default one from **Settings**, and choose **Try**.
+
+- **What Alexa heard** is Amazon's reading of the phrase with the deployed skill's model: the intent it chose, the words it put in each slot, what a slot's values resolved them to, and the other intents it weighed. Amazon reads the phrase with SMAPI's `profileNlu`, as [`encore gen nlu`](/encore/contributing/development/#nlu-checks) does, which never calls Encore's endpoint.
+- **What Encore would do** runs that intent through Encore as a dry run against the live index, as a [replay](/encore/guides/request-log/) does: the words it searched for (with any room taken off the end), the titles it matched, the Kodi instance and room it would use, what Alexa would say and the commands it would send to Kodi. The commands are listed instead of sent, so no Kodi instance is controlled. A tried phrase isn't added to the request log. A phrase that names no room is tried on the default Kodi instance, as from an Echo that isn't assigned to one.
+- **When Alexa matches no intent**, the skill's model has nothing for the phrase and Alexa would answer it itself. A phrase that leaves the skill, such as "stop", never reaches Encore, so there's nothing to dry-run.
+- **It needs a deployed skill.** Until Encore is connected to Amazon and has deployed the skill, the card says which is missing. A locale enabled since the last deploy has no model at Amazon yet, so deploy before trying it.
+- **Only Try sends anything.** Typing doesn't, and Encore tries at most one phrase a second, since Amazon limits how fast a developer account can ask; a quicker one is refused with "wait a moment".
+- **A change to the skill shows after its deploy.** New titles are found by the dry run straight away, but Amazon only hears new aliases, rooms or sample phrases once the skill is redeployed.
+
 ## Without SMAPI: export the package
 
 The Alexa skill page can download the skill package as a zip (`skill-package/` plus `ask-resources.json`), for importing in the [Alexa developer console](https://developer.amazon.com/alexa/console/ask) or deploying with `ask deploy`. When you deploy by hand, set [`alexa.skill_id`](/encore/reference/configuration/#alexaskill_id) to the new skill's ID so Encore rejects requests for any other skill; until a skill ID is known, Encore accepts requests for any skill and logs a warning.

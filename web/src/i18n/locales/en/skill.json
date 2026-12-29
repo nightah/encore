@@ -128,6 +128,24 @@
     "serverOnly_other": "<count>{{n}} titles</count> matched on the server only",
     "title": "Titles in the model"
   },
+  "try": {
+    "asking": "Asking Amazon…",
+    "considered": "Also considered",
+    "defaultLocale": "Default locale",
+    "description": "Type what you'd say to Alexa and see what the deployed skill's model hears in it, then what Encore would do. Amazon reads the phrase without calling Encore, and no Kodi instance is touched.",
+    "dryRun": "What Encore would do (Kodi not touched)",
+    "heard": "What Alexa heard",
+    "heardIn": "What Alexa heard ({{locale}})",
+    "locale": "Locale",
+    "noIntent": "The skill's model matched no intent, so Alexa would answer this itself.",
+    "notConnected": "Connect Encore to your Amazon developer account first: Amazon reads the phrase with the deployed skill's model.",
+    "notDeployed": "Deploy the skill first: Amazon reads the phrase with the deployed skill's model.",
+    "phrase": "Phrase",
+    "placeholder": "play the next episode of Bluey",
+    "sessionEnded": "This phrase leaves the skill, so Encore never hears it.",
+    "submit": "Try",
+    "title": "Try a phrase"
+  },
   "warnings": {
     "dropped": "{{locale}}: Amazon rejected these titles, so they were left out: {{titles}}",
     "thinned": "{{locale}}: Amazon would not build the model with every library title, so it was built with {{kept}} of {{total}}.",

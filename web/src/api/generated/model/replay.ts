@@ -6,10 +6,15 @@
  * OpenAPI spec version: 1
  */
 import type { Match } from "@api/generated/model/match.ts";
+import type { Via } from "@api/generated/model/via.ts";
 import type { WouldCall } from "@api/generated/model/wouldCall.ts";
 
 export interface Replay {
   match: Match | null;
   speech: string;
+  /** The Kodi instance the request would use */
+  target: string;
+  /** The room or device the request named; null when it named none */
+  via: Via | null;
   would_call: WouldCall[];
 }

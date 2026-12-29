@@ -679,7 +679,31 @@ type RequestPage struct {
 type Replay struct {
 	Speech    string          `json:"speech"`
 	Match     Nullable[Match] `json:"match"`
+	Target    string          `json:"target" doc:"The Kodi instance the request would use"`
+	Via       Nullable[Via]   `json:"via" doc:"The room or device the request named; null when it named none"`
 	WouldCall []WouldCall     `json:"would_call"`
+}
+
+// PhraseTrial is how Alexa's model read a typed phrase and what Encore would do with it.
+type PhraseTrial struct {
+	Locale string           `json:"locale" doc:"The locale the phrase was read in"`
+	Heard  HeardPhrase      `json:"heard"`
+	DryRun Nullable[Replay] `json:"dry_run" doc:"What Encore would answer and the commands it would send to Kodi, which are recorded instead of sent; null when Alexa selected no intent or the phrase leaves the skill"`
+}
+
+// HeardPhrase is what Amazon's NLU heard in a phrase.
+type HeardPhrase struct {
+	Intent       string      `json:"intent" doc:"The intent Alexa selected; empty when it selected none"`
+	Slots        []HeardSlot `json:"slots" doc:"The slots Alexa filled, by name"`
+	Considered   []string    `json:"considered" doc:"Other intents Alexa weighed, best first"`
+	SessionEnded bool        `json:"session_ended" doc:"The phrase leaves the skill, as Alexa's own stop and exit do"`
+}
+
+// HeardSlot is one filled slot.
+type HeardSlot struct {
+	Name     string   `json:"name"`
+	Value    string   `json:"value" doc:"The words Alexa heard"`
+	Resolved []string `json:"resolved" doc:"The names and IDs the slot's type resolved the words to"`
 }
 
 // WouldCall is a command the replay would have sent to Kodi.
@@ -1056,6 +1080,10 @@ type skillService struct {
 	built map[string]builtPackage
 	// builds counts the packages actually built, not found in built.
 	builds atomic.Int64
+
+	tryMu sync.Mutex
+	// tryNext is the earliest the next phrase may be profiled.
+	tryNext time.Time
 }
 
 // builtPackage is what the API reads off a built package: its hash and its largest model, or why it didn't build. It keeps none of the package, which can run to megabytes per locale.
