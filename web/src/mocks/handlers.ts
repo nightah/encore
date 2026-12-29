@@ -1181,7 +1181,7 @@ export const handlers = [
     return noContent();
   }),
 
-  // Reads a phrase as one of the logged requests heard it; any other phrase matches no intent.
+  // Reads a phrase as one of the logged requests heard it, aimed at the default Kodi instance unless it named a room; any other phrase matches no intent.
   http.post(`${API}/skill/try`, async ({ request }) => {
     const denied = guard(request);
     if (denied) return denied;
@@ -1199,8 +1199,8 @@ export const handlers = [
       return problem(409, "Conflict", "deploy the skill first: Amazon reads phrases with the skill's built model");
     }
     await delay(300);
-    const locale = input.locale || db.skill.locales_enabled[0] || "en-AU";
-    const found = db.requests.find((r) => r.heard.toLowerCase() === text);
+    const locale = input.locale || db.settings.locale.default_locale || db.skill.locales_enabled[0] || "en-AU";
+    const found = db.requests.find((r) => r.outcome !== "unlinked" && r.heard.toLowerCase() === text);
     if (!found) {
       return json<PhraseTrial>({
         dry_run: null,
@@ -1208,14 +1208,23 @@ export const handlers = [
         locale,
       });
     }
+    const target = found.via ? found.target : (db.instances.find((i) => i.default_for_unlinked)?.name ?? "");
     return json<PhraseTrial>({
-      dry_run: {
-        match: found.match,
-        speech: found.speech,
-        target: found.target,
-        via: found.via,
-        would_call: found.kodi_calls.map((c) => ({ method: c.method, params: {} })),
-      },
+      dry_run: target
+        ? {
+            match: found.match && { ...found.match, target },
+            speech: found.speech.replace(found.target.toLowerCase(), target.toLowerCase()),
+            target,
+            via: found.via,
+            would_call: found.kodi_calls.map((c) => ({ method: c.method, params: {} })),
+          }
+        : {
+            match: null,
+            speech: "This Echo isn't linked to a Kodi yet. Open Encore's settings to choose one.",
+            target: "",
+            via: null,
+            would_call: [],
+          },
       heard: {
         considered: [],
         intent: found.intent,

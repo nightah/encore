@@ -1,6 +1,7 @@
 package smapi
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,6 +12,9 @@ import (
 
 // ErrPollTimeout means an asynchronous operation did not finish within PollConfig.Timeout.
 var ErrPollTimeout = errors.New("smapi: timed out waiting for the operation to finish")
+
+// ErrResponse means Amazon answered but its response was cut short or isn't the JSON expected.
+var ErrResponse = errors.New("unusable response")
 
 // Error is a non-success SMAPI response.
 type Error struct {
@@ -75,7 +79,7 @@ func send(op string, call caller) ([]byte, http.Header, error) {
 
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody))
 	if err != nil {
-		return nil, nil, fmt.Errorf("smapi: %s: reading response: %w", op, err)
+		return nil, nil, fmt.Errorf("smapi: %s: reading response: %w: %w", op, ErrResponse, err)
 	}
 
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
@@ -113,8 +117,13 @@ func decode(op string, call caller, v any) error {
 		return err
 	}
 
+	// Every response decoded is an object, and Unmarshal would take null for an empty one.
+	if bytes.Equal(bytes.TrimSpace(body), []byte("null")) {
+		return fmt.Errorf("smapi: %s: decoding response: %w: null", op, ErrResponse)
+	}
+
 	if err := json.Unmarshal(body, v); err != nil {
-		return fmt.Errorf("smapi: %s: decoding response: %w", op, err)
+		return fmt.Errorf("smapi: %s: decoding response: %w: %w", op, ErrResponse, err)
 	}
 
 	return nil

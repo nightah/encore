@@ -109,7 +109,7 @@ func (c *Client) ctx(ctx context.Context) context.Context {
 func mapError(op string, err error) error {
 	var re *oauth2.RetrieveError
 	if !errors.As(err, &re) {
-		return fmt.Errorf("lwa: %s: %w", op, err)
+		return &RequestError{Op: op, Err: err}
 	}
 
 	detail := re.ErrorCode
@@ -123,8 +123,8 @@ func mapError(op string, err error) error {
 	case "invalid_client", "unauthorized_client":
 		return fmt.Errorf("%w (%s)", ErrInvalidClient, detail)
 	case "":
-		return fmt.Errorf("lwa: %s: HTTP %d", op, re.Response.StatusCode)
+		return &RequestError{Op: op, Err: fmt.Errorf("HTTP %d", re.Response.StatusCode)}
 	default:
-		return fmt.Errorf("lwa: %s: %s", op, detail)
+		return &RequestError{Op: op, Err: errors.New(detail)}
 	}
 }

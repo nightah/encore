@@ -3,7 +3,9 @@ package api
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"testing"
 	"time"
@@ -11,6 +13,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/oauth2"
 
 	"github.com/nightah/encore/internal/smapi"
 	"github.com/nightah/encore/internal/smapi/smapitest"
@@ -109,7 +112,7 @@ func TestTryPhraseNamesTheTarget(t *testing.T) {
 }
 
 func TestTryPhraseWithoutAnIntent(t *testing.T) {
-	h := newHarness(t, harnessOpts{noKodi: true})
+	h := newHarness(t, harnessOpts{noKodi: true, frozen: true})
 	c := deployedSkill(t, h)
 
 	var got PhraseTrial
@@ -159,6 +162,12 @@ func TestTryPhraseRefused(t *testing.T) {
 	assert.Equal(t, http.StatusConflict, p.Status)
 	assert.Contains(t, p.Detail, "deploy the skill first")
 
+	require.NoError(t, h.app.DB().Settings().Set(t.Context(), reauthKey, true))
+
+	p = try(map[string]string{"text": "play bluey"})
+	assert.Equal(t, http.StatusConflict, p.Status)
+	assert.Contains(t, p.Detail, "connect Encore to Amazon", "with a token Amazon rejected")
+
 	p = try(map[string]string{"text": "   "})
 	assert.Equal(t, http.StatusUnprocessableEntity, p.Status)
 	assert.Equal(t, "body.text", p.Errors[0].Location)
@@ -205,10 +214,20 @@ func TestTryPhraseAmazonFailures(t *testing.T) {
 	p = c.do(http.MethodPost, "/api/v1/skill/try", map[string]string{"text": "play bluey"}).problem(t)
 	assert.Equal(t, http.StatusUnprocessableEntity, p.Status)
 	assert.Contains(t, p.Detail, "start again")
+
+	var info SkillInfo
+
+	c.json(http.MethodGet, "/api/v1/skill", nil, http.StatusOK, &info)
+	assert.True(t, info.Amazon.NeedsReauthorise)
+
+	h.nextTry()
+
+	p = c.do(http.MethodPost, "/api/v1/skill/try", map[string]string{"text": "play bluey"}).problem(t)
+	assert.Equal(t, http.StatusConflict, p.Status, "Amazon isn't asked again")
 }
 
 func TestTryAllowedSpacesPhrases(t *testing.T) {
-	h := newHarness(t, harnessOpts{noKodi: true})
+	h := newHarness(t, harnessOpts{noKodi: true, frozen: true})
 	s := h.api.skill
 
 	_, ok := s.tryAllowed()
@@ -218,7 +237,7 @@ func TestTryAllowedSpacesPhrases(t *testing.T) {
 
 	wait, ok := s.tryAllowed()
 	assert.False(t, ok)
-	assert.InDelta(t, float64(tryInterval*3/4), float64(wait), float64(50*time.Millisecond))
+	assert.Equal(t, tryInterval*3/4, wait)
 
 	h.nextTry()
 
@@ -254,6 +273,49 @@ func TestTryPhraseAmazonUnreachable(t *testing.T) {
 	assert.Contains(t, p.Detail, "couldn't reach Amazon")
 }
 
+func TestTryPhraseAmazonResponseUnusable(t *testing.T) {
+	testCases := []struct {
+		name    string
+		expired bool
+		length  string
+		have    string
+	}{
+		{name: "ShouldReportMalformedProfile", have: "<html>"},
+		{name: "ShouldReportNullProfile", have: "null"},
+		{name: "ShouldReportTruncatedProfile", length: "100", have: "{"},
+		{name: "ShouldReportMalformedToken", expired: true, have: "<html>"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+
+				if tc.length != "" {
+					w.Header().Set("Content-Length", tc.length)
+				}
+
+				_, _ = io.WriteString(w, tc.have)
+			}))
+			t.Cleanup(srv.Close)
+
+			h := newHarness(t, harnessOpts{noKodi: true, mutate: func(o *Options) {
+				o.SMAPI.BaseURL = srv.URL
+				o.LWAEndpoint = &oauth2.Endpoint{TokenURL: srv.URL}
+			}})
+			connectSkill(t, h)
+
+			if tc.expired {
+				require.NoError(t, secretTokenStore{sec: h.app.Secrets()}.Save(t.Context(), &oauth2.Token{AccessToken: "Atza|access", RefreshToken: "Atzr|refresh", Expiry: time.Now().Add(-time.Hour)}))
+			}
+
+			p := h.admin().do(http.MethodPost, "/api/v1/skill/try", map[string]string{"text": "play bluey"}).problem(t)
+			assert.Equal(t, http.StatusBadGateway, p.Status)
+			assert.Contains(t, p.Detail, "Amazon's response couldn't be used")
+		})
+	}
+}
+
 func TestTryPhraseWithoutTheHandler(t *testing.T) {
 	h := newHarness(t, harnessOpts{noKodi: true, mutate: func(o *Options) { o.Speech = nil }})
 	c := deployedSkill(t, h)
@@ -266,15 +328,19 @@ func TestTryPhraseWithoutTheHandler(t *testing.T) {
 }
 
 func TestTryPhraseReportsUnreadableSettings(t *testing.T) {
-	for name, tc := range map[string]struct {
-		key string
+	testCases := []struct {
+		name string
+		key  string
 	}{
-		"locale settings":  {key: localeSetting},
-		"security profile": {key: lwaSettingsKey},
-		"deploy state":     {key: deployStateKey},
-		"token":            {key: lwaTokenRef},
-	} {
-		t.Run(name, func(t *testing.T) {
+		{name: "ShouldReportLocaleSettings", key: localeSetting},
+		{name: "ShouldReportSecurityProfile", key: lwaSettingsKey},
+		{name: "ShouldReportDeployState", key: deployStateKey},
+		{name: "ShouldReportToken", key: lwaTokenRef},
+		{name: "ShouldReportReauthorisation", key: reauthKey},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
 			h := newHarness(t, harnessOpts{noKodi: true})
 			connectSkill(t, h)
 

@@ -614,6 +614,46 @@ describe("Trying a phrase", () => {
     expect(dry.getByText("No room named, so the default Kodi instance.")).toBeInTheDocument();
   });
 
+  it("reads a phrase in Settings' default locale when none is chosen", async () => {
+    getDb().settings.locale.default_locale = "en-GB";
+    const user = userEvent.setup();
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), "play blue y{Enter}");
+
+    expect(await card.findByText("What Alexa heard (en-GB)")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["the default Kodi instance without a room", "play blue y", "Bedroom", /Rain, in the bedroom\./],
+    ["the room a phrase names", "play the next episode of severance", "Lounge", /Woe's Hollow, in the lounge\./],
+  ])("aims at %s", async (_, phrase, target, speech) => {
+    const db = getDb();
+    db.instances = db.instances.map((i) => ({ ...i, default_for_unlinked: i.name === "Bedroom" }));
+    const user = userEvent.setup();
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), `${phrase}{Enter}`);
+
+    const dry = within(await card.findByRole("region", { name: "What Encore would do (Kodi not touched)" }));
+    expect(dry.getByText("Target Kodi").nextElementSibling?.textContent).toBe(target);
+    expect(dry.getByText(speech)).toBeInTheDocument();
+  });
+
+  it("says the Echo isn't linked without a room or a default Kodi instance", async () => {
+    const user = userEvent.setup();
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), "play blue y{Enter}");
+
+    const dry = within(await card.findByRole("region", { name: "What Encore would do (Kodi not touched)" }));
+    expect(dry.getByText(/This Echo isn't linked to a Kodi yet/)).toBeInTheDocument();
+    expect(dry.queryByText(/Player\.Open/)).not.toBeInTheDocument();
+  });
+
   it("says when the skill's model matched no intent, asking in the default locale", async () => {
     const user = userEvent.setup();
     const log = recordRequests();

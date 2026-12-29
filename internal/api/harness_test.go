@@ -68,8 +68,10 @@ type harness struct {
 
 type harnessOpts struct {
 	// env configures the server as ENCORE_* variables would, so keys become managed.
-	env      []string
-	noKodi   bool
+	env    []string
+	noKodi bool
+	// frozen stops the API's clock, so only skew moves it.
+	frozen   bool
 	discover func(ctx context.Context) ([]kodi.Instance, error)
 	mutate   func(*Options)
 	// beforeRun sees the API once it is built, before it starts running.
@@ -116,13 +118,20 @@ func newHarness(t *testing.T, o harnessOpts) *harness {
 	speech, err := embeddedSpeech()
 	require.NoError(t, err)
 
+	clock := time.Now
+
+	if o.frozen {
+		start := time.Now()
+		clock = func() time.Time { return start }
+	}
+
 	opts := Options{
 		App:      a,
 		Sources:  src,
 		Speech:   speech,
 		Actions:  actions.NewService(log),
 		Logger:   log,
-		Now:      func() time.Time { return time.Now().Add(time.Duration(h.skew.Load())) },
+		Now:      func() time.Time { return clock().Add(time.Duration(h.skew.Load())) },
 		Discover: o.discover,
 		// Discovered instances report Kodi 21.3; the real probe is tested in package kodi.
 		ProbeVersion:    func(context.Context, string, int) (string, error) { return "21.3", nil },

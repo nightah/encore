@@ -19,6 +19,7 @@ import (
 	"github.com/nightah/encore/internal/adapter/alexa"
 	"github.com/nightah/encore/internal/smapi"
 	"github.com/nightah/encore/internal/smapi/lwa"
+	"github.com/nightah/encore/internal/store"
 )
 
 func (a *API) registerTry(api huma.API) {
@@ -73,6 +74,10 @@ func (s *skillService) tryPhrase(ctx context.Context, text, locale string) (Phra
 
 	profile, err := client.ProfileNLU(ctx, skillID, locale, text)
 	if err != nil {
+		if errors.Is(err, lwa.ErrReauthorise) {
+			_ = a.app.DB().Settings().Set(context.WithoutCancel(ctx), reauthKey, true)
+		}
+
 		return PhraseTrial{}, s.tryProblem(ctx, locale, err)
 	}
 
@@ -123,7 +128,12 @@ func (s *skillService) tryClient(ctx context.Context) (*smapi.Client, string, er
 		return nil, "", err
 	}
 
-	if tok == nil {
+	reauth, err := store.Setting(ctx, s.a.app.DB().Settings(), reauthKey, false)
+	if err != nil {
+		return nil, "", err
+	}
+
+	if tok == nil || reauth {
 		return nil, "", errNotConnected
 	}
 
@@ -175,6 +185,8 @@ func (s *skillService) tryProblem(ctx context.Context, locale string, err error)
 		return s.a.problemFor(ctx, err)
 	case errors.As(err, new(*url.Error)), errors.Is(err, context.DeadlineExceeded):
 		return huma.Error502BadGateway("couldn't reach Amazon: " + err.Error())
+	case errors.Is(err, smapi.ErrResponse), errors.As(err, new(*lwa.RequestError)):
+		return huma.Error502BadGateway("Amazon's response couldn't be used: " + err.Error())
 	}
 
 	return s.a.problemFor(ctx, err)

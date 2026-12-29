@@ -227,6 +227,7 @@ func TestTruncatedResponse(t *testing.T) {
 
 	_, err = c.Vendors(t.Context())
 	require.ErrorIs(t, err, io.ErrUnexpectedEOF)
+	require.ErrorIs(t, err, smapi.ErrResponse)
 	assert.ErrorContains(t, err, "reading response")
 }
 
