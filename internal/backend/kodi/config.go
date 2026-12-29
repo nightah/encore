@@ -150,11 +150,11 @@ func (c Config) withDefaults() Config {
 	}
 
 	if c.ReconnectMin <= 0 {
-		c.ReconnectMin = DefaultReconnectMin
+		c.ReconnectMin = DefaultMinReconnect
 	}
 
 	if c.ReconnectMax < c.ReconnectMin {
-		c.ReconnectMax = max(DefaultReconnectMax, c.ReconnectMin)
+		c.ReconnectMax = max(DefaultMaxReconnect, c.ReconnectMin)
 	}
 
 	return c

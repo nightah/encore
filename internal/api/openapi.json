@@ -1056,6 +1056,65 @@
         },
         "type": "object"
       },
+      "HeardPhrase": {
+        "additionalProperties": false,
+        "properties": {
+          "considered": {
+            "description": "Other intents Alexa weighed, best first",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "intent": {
+            "description": "The intent Alexa selected; empty when it selected none",
+            "type": "string"
+          },
+          "session_ended": {
+            "description": "The phrase leaves the skill, as Alexa's own stop and exit do",
+            "type": "boolean"
+          },
+          "slots": {
+            "description": "The slots Alexa filled, by name",
+            "items": {
+              "$ref": "#/components/schemas/HeardSlot"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "intent",
+          "slots",
+          "considered",
+          "session_ended"
+        ],
+        "type": "object"
+      },
+      "HeardSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "resolved": {
+            "description": "The names and IDs the slot's type resolved the words to",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "value": {
+            "description": "The words Alexa heard",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "resolved"
+        ],
+        "type": "object"
+      },
       "ImportResult": {
         "additionalProperties": false,
         "properties": {
@@ -2305,6 +2364,35 @@
         },
         "type": "object"
       },
+      "PhraseTrial": {
+        "additionalProperties": false,
+        "properties": {
+          "dry_run": {
+            "description": "What Encore would answer and the commands it would send to Kodi, which are recorded instead of sent; null when Alexa selected no intent or the phrase leaves the skill",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Replay"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "heard": {
+            "$ref": "#/components/schemas/HeardPhrase"
+          },
+          "locale": {
+            "description": "The locale the phrase was read in",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locale",
+          "heard",
+          "dry_run"
+        ],
+        "type": "object"
+      },
       "Privacy": {
         "additionalProperties": false,
         "properties": {
@@ -2490,6 +2578,21 @@
           "speech": {
             "type": "string"
           },
+          "target": {
+            "description": "The Kodi instance the request would use",
+            "type": "string"
+          },
+          "via": {
+            "description": "The room or device the request named; null when it named none",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Via"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "would_call": {
             "items": {
               "$ref": "#/components/schemas/WouldCall"
@@ -2500,6 +2603,8 @@
         "required": [
           "speech",
           "match",
+          "target",
+          "via",
           "would_call"
         ],
         "type": "object"
@@ -3603,6 +3708,25 @@
           "media_id",
           "title",
           "alias"
+        ],
+        "type": "object"
+      },
+      "TryPhraseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "locale": {
+            "description": "A locale the skill was deployed with; empty for the default locale from Settings",
+            "type": "string"
+          },
+          "text": {
+            "description": "The phrase, as it would be said after the invocation name",
+            "maxLength": 500,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
         ],
         "type": "object"
       },
@@ -6796,6 +6920,53 @@
           "skill"
         ]
       }
+    },
+    "/api/v1/skill/try": {
+      "post": {
+        "description": "Asks Amazon's NLU (SMAPI profileNlu, which never calls the skill's endpoint) how the deployed skill's model in `locale` reads `text`, then runs the intent it selected through Encore's voice handler as a dry run: the matched titles and the reply come from the live index, and the commands it would send to Kodi are recorded instead of sent. 409 when Encore isn't connected to Amazon or hasn't deployed its skill, or Amazon has no model for the locale yet; 429, with Retry-After, when phrases come faster than one every 1s, which keeps clear of Amazon's limit for a developer account, or when Amazon throttles the phrase; 502 when Amazon fails or can't be reached. 503 when this build can't dry-run, before Amazon is asked.",
+        "operationId": "tryPhrase",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TryPhraseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhraseTrial"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Try a phrase against the deployed skill",
+        "tags": [
+          "skill"
+        ]
+      }
     }
   },
   "tags": [
@@ -6827,6 +6998,7 @@
       "x-displayName": "Rooms"
     },
     {
+      "description": "See [deploying the skill](/encore/guides/deploy-skill/) and [trying a phrase](/encore/guides/deploy-skill/#try-a-phrase).",
       "name": "skill",
       "x-displayName": "Alexa skill"
     },

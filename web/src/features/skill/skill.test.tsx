@@ -504,3 +504,242 @@ describe("Alexa skill page", () => {
     expect(await screen.findByRole("region", { name: "Deployment status" })).toBeInTheDocument();
   });
 });
+
+describe("Trying a phrase", () => {
+  /** Holds the next POST /skill/try until the returned release is called, then answers with `answer`. */
+  function holdTry(answer: () => Response) {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const bodies: unknown[] = [];
+    server.use(
+      http.post("*/api/v1/skill/try", async ({ request }) => {
+        bodies.push(await request.json());
+        await held;
+        return answer();
+      }),
+    );
+    return { bodies, release };
+  }
+
+  async function phraseCard() {
+    return within(await screen.findByRole("region", { name: "Try a phrase" }));
+  }
+
+  it("shows what Alexa heard and what Encore would do, without touching Kodi", async () => {
+    const user = userEvent.setup();
+    const { bodies, release } = holdTry(() =>
+      HttpResponse.json({
+        dry_run: {
+          match: null,
+          speech: "Playing Hot Fuzz.",
+          target: "HikariNUC",
+          via: { kind: "room", room: "Lounge", spoken: "Lounge" },
+          would_call: [{ method: "Player.Open", params: { id: 6, kind: "movie" } }],
+        },
+        heard: {
+          considered: ["PlayMedia"],
+          intent: "WatchMovie",
+          session_ended: false,
+          slots: [
+            { name: "Movie", resolved: ["hot fuzz", "movie-6"], value: "hot fuzz" },
+            { name: "Room", resolved: [], value: "lounge" },
+          ],
+        },
+        locale: "en-AU",
+      }),
+    );
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    const submit = card.getByRole("button", { name: "Try" });
+    expect(submit).toBeDisabled();
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), "  play hot fuzz");
+    await user.selectOptions(card.getByRole("combobox", { name: "Locale" }), "en-AU");
+    await user.click(submit);
+
+    expect(await card.findByText("Asking Amazon…")).toBeInTheDocument();
+    expect(card.getByRole("button", { name: "Try" })).toBeDisabled();
+    await user.keyboard("{Enter}");
+    expect(bodies).toEqual([{ locale: "en-AU", text: "play hot fuzz" }]);
+
+    release();
+    const heard = within(await card.findByRole("region", { name: "What Alexa heard" }));
+    expect(heard.getByText("What Alexa heard (en-AU)")).toBeInTheDocument();
+    expect(heard.getByText("WatchMovie")).toBeInTheDocument();
+    expect(heard.getByText(/Movie = “hot fuzz”/)).toBeInTheDocument();
+    expect(heard.getByText("→ hot fuzz, movie-6")).toBeInTheDocument();
+    expect(heard.getByText("Room = “lounge”")).toBeInTheDocument();
+    expect(heard.getByText("PlayMedia")).toBeInTheDocument();
+    const dry = within(card.getByRole("region", { name: "What Encore would do (Kodi not touched)" }));
+    expect(dry.getByText("Alexa would say: “Playing Hot Fuzz.”")).toBeInTheDocument();
+    expect(dry.getByText(/Player\.Open/)).toBeInTheDocument();
+    expect(dry.getByText("HikariNUC")).toBeInTheDocument();
+    expect(dry.getByText("Lounge")).toBeInTheDocument();
+    expect(dry.queryByText("No room named, so the default Kodi instance.")).not.toBeInTheDocument();
+    expect(card.queryByText("Asking Amazon…")).not.toBeInTheDocument();
+    expect(bodies).toHaveLength(1);
+  });
+
+  it("shows what Encore searched for and that no room means the default Kodi instance", async () => {
+    const user = userEvent.setup();
+    const { release } = holdTry(() =>
+      HttpResponse.json({
+        dry_run: {
+          match: { candidates: [], decision: "play", error: "", margin: 1, normalized: "bluey", target: "HikariNUC" },
+          speech: "Playing Bluey.",
+          target: "HikariNUC",
+          via: null,
+          would_call: [],
+        },
+        heard: {
+          considered: [],
+          intent: "PlayMedia",
+          session_ended: false,
+          slots: [{ name: "Query", resolved: [], value: "bluey" }],
+        },
+        locale: "en-AU",
+      }),
+    );
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), "play bluey{Enter}");
+    release();
+
+    const dry = within(await card.findByRole("region", { name: "What Encore would do (Kodi not touched)" }));
+    expect(dry.getByText("Searched for “bluey”.")).toBeInTheDocument();
+    expect(dry.getByText("HikariNUC")).toBeInTheDocument();
+    expect(dry.getByText("No room named, so the default Kodi instance.")).toBeInTheDocument();
+  });
+
+  it("reads a phrase in Settings' default locale when none is chosen", async () => {
+    getDb().settings.locale.default_locale = "en-GB";
+    const user = userEvent.setup();
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), "play blue y{Enter}");
+
+    expect(await card.findByText("What Alexa heard (en-GB)")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["the default Kodi instance without a room", "play blue y", "Bedroom", /Rain, in the bedroom\./],
+    ["the room a phrase names", "play the next episode of severance", "Lounge", /Woe's Hollow, in the lounge\./],
+  ])("aims at %s", async (_, phrase, target, speech) => {
+    const db = getDb();
+    db.instances = db.instances.map((i) => ({ ...i, default_for_unlinked: i.name === "Bedroom" }));
+    const user = userEvent.setup();
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), `${phrase}{Enter}`);
+
+    const dry = within(await card.findByRole("region", { name: "What Encore would do (Kodi not touched)" }));
+    expect(dry.getByText("Target Kodi").nextElementSibling?.textContent).toBe(target);
+    expect(dry.getByText(speech)).toBeInTheDocument();
+  });
+
+  it("says the Echo isn't linked without a room or a default Kodi instance", async () => {
+    const user = userEvent.setup();
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), "play blue y{Enter}");
+
+    const dry = within(await card.findByRole("region", { name: "What Encore would do (Kodi not touched)" }));
+    expect(dry.getByText(/This Echo isn't linked to a Kodi yet/)).toBeInTheDocument();
+    expect(dry.queryByText(/Player\.Open/)).not.toBeInTheDocument();
+  });
+
+  it("says when the skill's model matched no intent, asking in the default locale", async () => {
+    const user = userEvent.setup();
+    const log = recordRequests();
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), "flibbertigibbet{Enter}");
+
+    expect(
+      await card.findByText("The skill's model matched no intent, so Alexa would answer this itself."),
+    ).toBeInTheDocument();
+    expect(card.getByText("PlayMedia")).toBeInTheDocument();
+    expect(card.queryByRole("region", { name: /What Encore would do/ })).not.toBeInTheDocument();
+    expect(log.find((r) => r.path === "/skill/try")?.body).toEqual({ text: "flibbertigibbet" });
+  });
+
+  it("says when a phrase leaves the skill", async () => {
+    const user = userEvent.setup();
+    const { release } = holdTry(() =>
+      HttpResponse.json({
+        dry_run: null,
+        heard: { considered: [], intent: "AMAZON.StopIntent", session_ended: true, slots: [] },
+        locale: "en-AU",
+      }),
+    );
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), "stop{Enter}");
+    expect(await card.findByText("Asking Amazon…")).toBeInTheDocument();
+    release();
+
+    expect(await card.findByText("This phrase leaves the skill, so Encore never hears it.")).toBeInTheDocument();
+    expect(card.getByText("AMAZON.StopIntent")).toBeInTheDocument();
+    expect(card.queryByText("Also considered")).not.toBeInTheDocument();
+
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), " now");
+    expect(card.queryByRole("region", { name: "What Alexa heard" })).not.toBeInTheDocument();
+  });
+
+  it("shows why Amazon couldn't read the phrase", async () => {
+    const user = userEvent.setup();
+    const { release } = holdTry(() =>
+      HttpResponse.json(
+        { detail: "wait a moment before trying another phrase", status: 429, title: "Too Many Requests" },
+        { headers: { "Content-Type": "application/problem+json" }, status: 429 },
+      ),
+    );
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    await user.type(card.getByRole("textbox", { name: "Phrase" }), "play bluey{Enter}");
+    expect(await card.findByText("Asking Amazon…")).toBeInTheDocument();
+    expect(card.queryByRole("alert")).not.toBeInTheDocument();
+    release();
+
+    expect(await card.findByRole("alert")).toHaveTextContent("wait a moment before trying another phrase");
+    expect(card.queryByRole("region", { name: "What Alexa heard" })).not.toBeInTheDocument();
+
+    await user.selectOptions(card.getByRole("combobox", { name: "Locale" }), "en-AU");
+    expect(card.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "isn't connected to Amazon",
+      () => {
+        getDb().skill.amazon.connected = false;
+      },
+      "Connect Encore to your Amazon developer account first: Amazon reads the phrase with the deployed skill's model.",
+    ],
+    [
+      "hasn't deployed the skill",
+      () => {
+        getDb().skill.skill_id = "";
+      },
+      "Deploy the skill first: Amazon reads the phrase with the deployed skill's model.",
+    ],
+  ])("explains it can't try a phrase while Encore %s", async (_, setUp, message) => {
+    setUp();
+    renderApp("/alexa-skill");
+    const card = await phraseCard();
+
+    expect(card.getByText(message)).toBeInTheDocument();
+    expect(card.getByRole("textbox", { name: "Phrase" })).toBeDisabled();
+    expect(card.getByRole("combobox", { name: "Locale" })).toBeDisabled();
+    expect(card.getByRole("button", { name: "Try" })).toBeDisabled();
+  });
+});

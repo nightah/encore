@@ -176,7 +176,7 @@ func humaConfig() huma.Config {
 		apiTag("libraries", "Shared libraries", "Kodi instances that read one shared library are grouped so Encore syncs it once. See [shared libraries](/encore/guides/shared-libraries/)."),
 		apiTag("devices", "Echo devices", ""),
 		apiTag("rooms", "Rooms", "Rooms and their spoken names, used for \"play Bluey in the kids' room\" and \"stop on the TV\". See [rooms](/encore/guides/echo-devices/#rooms)."),
-		apiTag("skill", "Alexa skill", ""),
+		apiTag("skill", "Alexa skill", "See [deploying the skill](/encore/guides/deploy-skill/) and [trying a phrase](/encore/guides/deploy-skill/#try-a-phrase)."),
 		apiTag("requests", "Request log", "See the [request log](/encore/guides/request-log/)."),
 		apiTag("match", "Library and match tester", "See [matching](/encore/guides/matching/)."),
 		apiTag("settings", "Settings", "Config wins over the web interface: keys set in config are listed in `managed` and can't be changed here."),

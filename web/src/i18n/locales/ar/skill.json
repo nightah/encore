@@ -136,6 +136,24 @@
     "serverOnly_many": "<count>{{n}} عنوانًا</count> تُطابَق على الخادم فقط",
     "serverOnly_other": "<count>{{n}} عنوان</count> تُطابَق على الخادم فقط"
   },
+  "try": {
+    "asking": "جارٍ سؤال Amazon…",
+    "considered": "نوايا أخرى تم النظر فيها",
+    "defaultLocale": "اللغة الإقليمية الافتراضية",
+    "description": "اكتب ما ستقوله لـ Alexa وشاهد ما يسمعه نموذج المهارة المنشورة فيه، ثم ما سيفعله Encore. تقرأ Amazon العبارة دون استدعاء Encore، ولا يتم المساس بأي نسخة من Kodi.",
+    "dryRun": "ما سيفعله Encore (دون المساس بـ Kodi)",
+    "heard": "ما سمعته Alexa",
+    "heardIn": "ما سمعته Alexa ({{locale}})",
+    "locale": "اللغة الإقليمية",
+    "noIntent": "لم يتعرف نموذج المهارة على أي نية، لذا ستجيب Alexa بنفسها.",
+    "notConnected": "اربط Encore أولًا بحساب مطوري Amazon الخاص بك: تقرأ Amazon العبارة بنموذج المهارة المنشورة.",
+    "notDeployed": "انشر المهارة أولًا: تقرأ Amazon العبارة بنموذج المهارة المنشورة.",
+    "phrase": "العبارة",
+    "placeholder": "شغّل الحلقة التالية من بلوي",
+    "sessionEnded": "هذه العبارة تُنهي المهارة، لذا لا تصل إلى Encore أبدًا.",
+    "submit": "جرّب",
+    "title": "جرّب عبارة"
+  },
   "warnings": {
     "dropped": "{{locale}}: رفض Amazon هذه العناوين، لذا استُبعدت: {{titles}}",
     "thinned": "{{locale}}: لم يبنِ Amazon النموذج بكل عناوين المكتبة، لذا بُني بـ {{kept}} من {{total}}.",

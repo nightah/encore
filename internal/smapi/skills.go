@@ -177,7 +177,7 @@ func (c *Client) ImportStatus(ctx context.Context, importID string) (*ImportStat
 
 	var out ImportStatus
 	if err := json.Unmarshal(raw, &out); err != nil {
-		return nil, fmt.Errorf("smapi: get import status: decoding response: %w", err)
+		return nil, fmt.Errorf("smapi: get import status: decoding response: %w: %w", ErrResponse, err)
 	}
 
 	out.Raw = raw
@@ -201,7 +201,7 @@ func (c *Client) SkillStatus(ctx context.Context, skillID string) (*SkillStatus,
 
 	var out SkillStatus
 	if err := json.Unmarshal(raw, &out); err != nil {
-		return nil, fmt.Errorf("smapi: get skill status: decoding response: %w", err)
+		return nil, fmt.Errorf("smapi: get skill status: decoding response: %w: %w", ErrResponse, err)
 	}
 
 	out.Raw = raw

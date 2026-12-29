@@ -29,6 +29,7 @@ import type {
   MatchResult,
   Overview,
   PasteAmazonAuthorizationRequest,
+  PhraseTrial,
   Reachability,
   RecentTitle,
   Replay,
@@ -48,6 +49,7 @@ import type {
   TestMatchRequest,
   TestResult,
   TitleAlias,
+  TryPhraseRequest,
   UpdateDeviceRequest,
   UpdateRoomRequest,
   UpdateSkillContentRequest,
@@ -1179,6 +1181,62 @@ export const handlers = [
     return noContent();
   }),
 
+  // Reads a phrase as one of the logged requests heard it, aimed at the default Kodi instance unless it named a room; any other phrase matches no intent.
+  http.post(`${API}/skill/try`, async ({ request }) => {
+    const denied = guard(request);
+    if (denied) return denied;
+    const input = await body<Partial<TryPhraseRequest>>(request);
+    const text = input.text?.trim().toLowerCase() ?? "";
+    if (!text) {
+      return problem(422, "Unprocessable Entity", "validation failed", [
+        { location: "body.text", message: "must contain words" },
+      ]);
+    }
+    if (!db.skill.amazon.connected) {
+      return problem(409, "Conflict", "connect Encore to Amazon on the Alexa skill page first");
+    }
+    if (!db.skill.skill_id) {
+      return problem(409, "Conflict", "deploy the skill first: Amazon reads phrases with the skill's built model");
+    }
+    await delay(300);
+    const locale = input.locale || db.settings.locale.default_locale || db.skill.locales_enabled[0] || "en-AU";
+    const found = db.requests.find((r) => r.outcome !== "unlinked" && r.heard.toLowerCase() === text);
+    if (!found) {
+      return json<PhraseTrial>({
+        dry_run: null,
+        heard: { considered: ["PlayMedia"], intent: "", session_ended: false, slots: [] },
+        locale,
+      });
+    }
+    const target = found.via ? found.target : (db.instances.find((i) => i.default_for_unlinked)?.name ?? "");
+    return json<PhraseTrial>({
+      dry_run: target
+        ? {
+            match: found.match && { ...found.match, target },
+            speech: found.speech.replace(found.target.toLowerCase(), target.toLowerCase()),
+            target,
+            via: found.via,
+            would_call: found.kodi_calls.map((c) => ({ method: c.method, params: {} })),
+          }
+        : {
+            match: null,
+            speech: "This Echo isn't linked to a Kodi yet. Open Encore's settings to choose one.",
+            target: "",
+            via: null,
+            would_call: [],
+          },
+      heard: {
+        considered: [],
+        intent: found.intent,
+        session_ended: false,
+        slots: Object.entries(found.slots)
+          .filter(([, value]) => value)
+          .map(([name, value]) => ({ name, resolved: [], value })),
+      },
+      locale,
+    });
+  }),
+
   http.post(`${API}/skill/deploy`, ({ request }) => {
     const denied = guard(request);
     if (denied) return denied;
@@ -1264,6 +1322,8 @@ export const handlers = [
     return json<Replay>({
       match,
       speech: found.speech,
+      target: found.target,
+      via: found.via,
       would_call: found.kodi_calls.map((c) => ({ method: c.method, params: {} })),
     });
   }),

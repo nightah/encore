@@ -14,9 +14,11 @@ import type {
   ErrorModel,
   LwaCallbackParams,
   PasteAmazonAuthorizationRequest,
+  PhraseTrial,
   SetAmazonCredentialsRequest,
   SkillInfo,
   SkillSettingsInput,
+  TryPhraseRequest,
   UpdateSkillContentRequest,
 } from "@api/generated/model";
 import { orvalFetch } from "@api/orvalFetch.ts";
@@ -262,5 +264,23 @@ export const updateSkillSettings = async (
   return orvalFetch<SkillInfo>(getUpdateSkillSettingsUrl(), {
     ...options,
     ...jsonRequestOptions("PUT", skillSettingsInput, options?.headers),
+  });
+};
+
+export const getTryPhraseUrl = () => {
+  return `/api/v1/skill/try`;
+};
+
+/**
+ * Asks Amazon's NLU (SMAPI profileNlu, which never calls the skill's endpoint) how the deployed skill's model in `locale` reads `text`, then runs the intent it selected through Encore's voice handler as a dry run: the matched titles and the reply come from the live index, and the commands it would send to Kodi are recorded instead of sent. 409 when Encore isn't connected to Amazon or hasn't deployed its skill, or Amazon has no model for the locale yet; 429, with Retry-After, when phrases come faster than one every 1s, which keeps clear of Amazon's limit for a developer account, or when Amazon throttles the phrase; 502 when Amazon fails or can't be reached. 503 when this build can't dry-run, before Amazon is asked.
+ * @summary Try a phrase against the deployed skill
+ */
+export const tryPhrase = async (
+  tryPhraseRequest: TryPhraseRequest,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<PhraseTrial> => {
+  return orvalFetch<PhraseTrial>(getTryPhraseUrl(), {
+    ...options,
+    ...jsonRequestOptions("POST", tryPhraseRequest, options?.headers),
   });
 };

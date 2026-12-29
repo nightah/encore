@@ -128,15 +128,24 @@ function Candidates({ match }: { match: MatchDetail }) {
   );
 }
 
-function ReplayResult({ replay }: { replay: Replay }) {
+/** A dry run's match, reply and the Kodi calls it recorded; `title` names it, a replay by default. */
+export function ReplayResult({
+  replay,
+  title,
+  withoutEcho,
+}: {
+  replay: Replay;
+  title?: string;
+  withoutEcho?: boolean;
+}) {
   const { t } = useTranslation("requests");
   const top = replay.match?.candidates[0];
   return (
     <section
-      aria-label={t("detail.replayResult.label")}
+      aria-label={title ?? t("detail.replayResult.label")}
       className="flex flex-col gap-2.5 rounded-[10px] border border-line px-3.5 py-3"
     >
-      <span className="font-semibold">{t("detail.replayResult.title")}</span>
+      <span className="font-semibold">{title ?? t("detail.replayResult.title")}</span>
       {replay.match ? (
         <span className="text-[13px]">
           {top
@@ -145,6 +154,17 @@ function ReplayResult({ replay }: { replay: Replay }) {
           {explain(replay.match)}
         </span>
       ) : null}
+      {replay.match?.normalized ? (
+        <span className="text-[13px]">{t("detail.replayResult.searchedFor", { query: replay.match.normalized })}</span>
+      ) : null}
+      <div className="flex flex-col items-start gap-1">
+        <Label>{t("detail.target.label")}</Label>
+        <span className="text-[13px]">{replay.target || t("detail.target.none")}</span>
+        {replay.via ? <ViaLine via={replay.via} /> : null}
+        {!replay.via && withoutEcho && replay.target ? (
+          <span className="text-[13px] text-muted">{t("detail.replayResult.defaultTarget")}</span>
+        ) : null}
+      </div>
       {replay.speech ? (
         <span className="text-[13px]">{t("detail.replayResult.wouldSay", { speech: replay.speech })}</span>
       ) : null}

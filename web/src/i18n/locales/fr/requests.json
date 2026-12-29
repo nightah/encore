@@ -17,8 +17,10 @@
     "note": "Remarque",
     "replay": "Rejouer (simulation)",
     "replayResult": {
+      "defaultTarget": "Aucune pièce nommée, donc l'instance Kodi par défaut.",
       "label": "Résultat de la simulation",
       "noCalls": "Aucun appel Kodi.",
+      "searchedFor": "Recherche de « {{query}} ».",
       "title": "Rejouée sur l'index actuel (sans toucher à Kodi)",
       "topMatch": "Meilleure correspondance : {{title}}, {{score}}.",
       "wouldCall": "Appellerait",

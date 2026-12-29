@@ -96,7 +96,7 @@ func TestConfigDefaults(t *testing.T) {
 
 	assert.Equal(t, Config{
 		Scheme: "http", Host: "media.lan", Port: DefaultHTTPPort, WebSocketPort: DefaultWebSocketPort, Path: DefaultPath,
-		Timeout: DefaultTimeout, HeartbeatInterval: DefaultHeartbeatInterval, ReconnectMin: DefaultReconnectMin, ReconnectMax: DefaultReconnectMax,
+		Timeout: DefaultTimeout, HeartbeatInterval: DefaultHeartbeatInterval, ReconnectMin: DefaultMinReconnect, ReconnectMax: DefaultMaxReconnect,
 	}, c)
 
 	c = Config{ReconnectMin: 10 * time.Minute, ReconnectMax: time.Second}.withDefaults()

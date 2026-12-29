@@ -128,6 +128,24 @@
     "serverOnly_one": "<count>{{n}} Titel</count> nur auf dem Server abgeglichen",
     "serverOnly_other": "<count>{{n}} Titel</count> nur auf dem Server abgeglichen"
   },
+  "try": {
+    "asking": "Amazon wird gefragt…",
+    "considered": "Ebenfalls erwogen",
+    "defaultLocale": "Standard-Gebietsschema",
+    "description": "Gib ein, was du zu Alexa sagen würdest, und sieh, was das Modell des bereitgestellten Skills darin hört und was Encore dann tun würde. Amazon liest die Phrase, ohne Encore aufzurufen, und keine Kodi-Instanz wird angesteuert.",
+    "dryRun": "Was Encore tun würde (Kodi bleibt unberührt)",
+    "heard": "Was Alexa gehört hat",
+    "heardIn": "Was Alexa gehört hat ({{locale}})",
+    "locale": "Gebietsschema",
+    "noIntent": "Das Modell des Skills hat keinen Intent erkannt, Alexa würde also selbst antworten.",
+    "notConnected": "Verbinde Encore zuerst mit deinem Amazon-Entwicklerkonto: Amazon liest die Phrase mit dem Modell des bereitgestellten Skills.",
+    "notDeployed": "Stelle den Skill zuerst bereit: Amazon liest die Phrase mit dem Modell des bereitgestellten Skills.",
+    "phrase": "Phrase",
+    "placeholder": "spiele die nächste Folge von Bluey",
+    "sessionEnded": "Diese Phrase verlässt den Skill, Encore bekommt sie also nie.",
+    "submit": "Ausprobieren",
+    "title": "Phrase ausprobieren"
+  },
   "warnings": {
     "dropped": "{{locale}}: Amazon hat diese Titel abgelehnt, daher wurden sie weggelassen: {{titles}}",
     "thinned": "{{locale}}: Amazon hat das Modell nicht mit allen Titeln aus der Mediathek erstellt, daher wurde es mit {{kept}} von {{total}} erstellt.",

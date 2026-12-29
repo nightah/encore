@@ -420,10 +420,23 @@ func TestListSkillsTruncatedWithoutTokenStops(t *testing.T) {
 }
 
 func TestVendorsDecodeError(t *testing.T) {
-	c := stubClient(t, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(`not json`)) })
+	testCases := []struct {
+		name string
+		have string
+	}{
+		{name: "ShouldRejectMalformedJSON", have: `not json`},
+		{name: "ShouldRejectNull", have: " null\n"},
+	}
 
-	_, err := c.Vendors(t.Context())
-	require.ErrorContains(t, err, "smapi: list vendors: decoding response")
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			c := stubClient(t, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(tc.have)) })
+
+			_, err := c.Vendors(t.Context())
+			require.ErrorIs(t, err, smapi.ErrResponse)
+			require.ErrorContains(t, err, "smapi: list vendors: decoding response")
+		})
+	}
 }
 
 func TestErrorDecodesViolations(t *testing.T) {

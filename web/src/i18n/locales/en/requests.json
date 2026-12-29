@@ -17,8 +17,10 @@
     "note": "Note",
     "replay": "Replay (dry run)",
     "replayResult": {
+      "defaultTarget": "No room named, so the default Kodi instance.",
       "label": "Replay result",
       "noCalls": "No Kodi calls.",
+      "searchedFor": "Searched for “{{query}}”.",
       "title": "Replay against the current index (Kodi not touched)",
       "topMatch": "Top match: {{title}}, {{score}}.",
       "wouldCall": "Would call",

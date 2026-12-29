@@ -725,11 +725,11 @@ func TestOnNowKeptAFewSeconds(t *testing.T) {
 	_, err := g.OnNow(t.Context())
 	require.NoError(t, err)
 
-	clk.t = now.Add(guideMin - time.Second)
+	clk.t = now.Add(minGuideTTL - time.Second)
 	_, _ = g.OnNow(t.Context())
 	assert.Equal(t, 1, src.guides, "a programme ending in a second doesn't send every request to Kodi")
 
-	clk.t = now.Add(guideMin)
+	clk.t = now.Add(minGuideTTL)
 	_, _ = g.OnNow(t.Context())
 	assert.Equal(t, 2, src.guides)
 }

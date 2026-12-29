@@ -11,6 +11,7 @@ import {
   getSkill,
   pasteAmazonAuthorization,
   setAmazonCredentials,
+  tryPhrase,
   updateSkillContent,
   updateSkillSettings,
 } from "@api/generated/endpoints/skill/skill";
@@ -20,6 +21,7 @@ import type {
   SetAmazonCredentialsRequest,
   SkillInfo,
   SkillSettingsInput,
+  TryPhraseRequest,
   UpdateSkillContentRequestContentItem,
 } from "@api/generated/model";
 import { keys } from "@api/keys";
@@ -175,4 +177,9 @@ export function useStartDeploy() {
     mutationFn: (force?: boolean) => deploySkill(force ? { force } : {}),
     onSuccess: invalidate,
   });
+}
+
+/** Reads a typed phrase with the deployed skill's model and dry-runs it; only on submit, as each one asks Amazon. */
+export function useTryPhrase() {
+  return useMutation({ meta: { inline: true }, mutationFn: (body: TryPhraseRequest) => tryPhrase(body) });
 }

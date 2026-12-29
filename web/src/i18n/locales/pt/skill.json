@@ -128,6 +128,24 @@
     "serverOnly_one": "<count>{{n}} título</count> com correspondência só no servidor",
     "serverOnly_other": "<count>{{n}} títulos</count> com correspondência só no servidor"
   },
+  "try": {
+    "asking": "Consultando a Amazon…",
+    "considered": "Também considerou",
+    "defaultLocale": "Localidade padrão",
+    "description": "Digite o que você diria para a Alexa e veja o que o modelo da skill publicada entende, e depois o que o Encore faria. A Amazon lê a frase sem chamar o Encore, e nenhuma instância do Kodi é acionada.",
+    "dryRun": "O que o Encore faria (o Kodi não é acionado)",
+    "heard": "O que a Alexa entendeu",
+    "heardIn": "O que a Alexa entendeu ({{locale}})",
+    "locale": "Localidade",
+    "noIntent": "O modelo da skill não reconheceu nenhum intent, então a Alexa responderia por conta própria.",
+    "notConnected": "Primeiro conecte o Encore à sua conta de desenvolvedor da Amazon: a Amazon lê a frase com o modelo da skill publicada.",
+    "notDeployed": "Primeiro publique a skill: a Amazon lê a frase com o modelo da skill publicada.",
+    "phrase": "Frase",
+    "placeholder": "coloque o próximo episódio de Bluey",
+    "sessionEnded": "Esta frase sai da skill, então o Encore nunca a recebe.",
+    "submit": "Testar",
+    "title": "Testar uma frase"
+  },
   "warnings": {
     "dropped": "{{locale}}: a Amazon rejeitou estes títulos, então eles foram deixados de fora: {{titles}}",
     "thinned": "{{locale}}: a Amazon não compilou o modelo com todos os títulos da biblioteca, então ele foi compilado com {{kept}} de {{total}}.",

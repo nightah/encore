@@ -46,7 +46,7 @@ if run patch; then
   [[ "$(git -C "${tmp}/work" branch --show-current)" == release/v0.1.1 ]] || fail "patch from main didn't switch to release/v0.1.1"
   [[ "$(git -C "${tmp}/work" log -1 --format=%s)" == "release: v0.1.1" ]] || fail "patch from main didn't commit release: v0.1.1"
   [[ "$(version_of HEAD web)" == 0.1.1 && "$(version_of HEAD docs)" == 0.1.1 ]] || fail "patch from main didn't stamp both packages"
-  git -C "${tmp}/work" log -1 --format=%b | grep -q '^Signed-off-by: ' || fail "the release commit has no sign-off"
+  grep -q '^Signed-off-by: ' < <(git -C "${tmp}/work" log -1 --format=%b) || fail "the release commit has no sign-off"
   git -C "${tmp}/work" rev-parse -q --verify '@{u}' > /dev/null && fail "release/v0.1.1 tracks a branch"
   [[ "$(version_of main web)" == 0.1.0 ]] || fail "main changed"
 else

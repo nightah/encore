@@ -14,8 +14,8 @@ const (
 	DefaultPath              = "/jsonrpc"
 	DefaultTimeout           = 10 * time.Second
 	DefaultHeartbeatInterval = 30 * time.Second
-	DefaultReconnectMin      = 500 * time.Millisecond
-	DefaultReconnectMax      = 30 * time.Second
+	DefaultMinReconnect      = 500 * time.Millisecond
+	DefaultMaxReconnect      = 30 * time.Second
 )
 
 // JSON-RPC error codes Kodi returns. NotFound and Unavailable are new in Kodi 22 (API 13.1000); older versions report both as InvalidParams.
