@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"golang.org/x/text/cases"
 )
 
 // Stats counts the Echo requests logged in [q.From, q.To), leaving out the simulator's. Each breakdown is one grouped query, all read from one snapshot so their totals agree.
@@ -17,7 +19,7 @@ func (r RequestLog) Stats(ctx context.Context, q RequestStatsQuery) (RequestStat
 
 	from, to := toMillis(q.From), toMillis(q.To)
 
-	heard := make([]string, len(q.TitleSlots))
+	heard := make([]string, len(q.TitleSlots), len(q.TitleSlots)+2)
 	titleArgs := make([]any, 0, 2+len(q.TitleSlots))
 	titleArgs = append(titleArgs, from, to)
 
@@ -26,11 +28,8 @@ func (r RequestLog) Stats(ctx context.Context, q RequestStatsQuery) (RequestStat
 		titleArgs = append(titleArgs, "$."+slot)
 	}
 
-	// With no title slots, nothing was heard.
-	heardExpr := "NULL"
-	if len(heard) > 0 {
-		heardExpr = "COALESCE(" + strings.Join(heard, ", ") + ")"
-	}
+	// COALESCE takes at least two arguments, however few title slots there are.
+	heardExpr := "COALESCE(" + strings.Join(append(heard, "NULL", "NULL"), ", ") + ")"
 
 	var out RequestStats
 
@@ -69,7 +68,7 @@ func (r RequestLog) Stats(ctx context.Context, q RequestStatsQuery) (RequestStat
 		})
 	}
 
-	// A played request counts under the title it played; any other under what was heard, but not a question, whose answer is a request of its own. The match logs the title the library matched, else the item a question's answer played.
+	// A played request counts under the title it played; any other under what was heard, but not a question, whose answer is a request of its own. The match logs the title the library matched, else what the action played.
 	reads = append(reads, func() (err error) {
 		titles, err = queryAll(ctx, tx, scanTitleCount, `SELECT played IS NOT NULL, COALESCE(played, heard) AS title, COUNT(*), SUM(failed) FROM (
 				SELECT CASE WHEN outcome = 'played' THEN COALESCE(NULLIF(match_info ->> '$.candidates[0].title', ''), NULLIF(match_info ->> '$.played', '')) END AS played,
@@ -94,11 +93,12 @@ func (r RequestLog) Stats(ctx context.Context, q RequestStatsQuery) (RequestStat
 // foldTitles counts spellings that differ only in case as one title, shown as played if any was, else in the spelling that sorts first, and keeps the top most asked for. SQLite's lower() folds only ASCII, so this is done here; the log is small.
 func foldTitles(in []titleCount, top int) []StatCount {
 	byKey := make(map[string]int, len(in))
+	fold := cases.Fold()
 
 	var out []titleCount
 
 	for _, t := range in {
-		key := strings.ToLower(t.Key)
+		key := fold.String(t.Key)
 
 		i, ok := byKey[key]
 		if !ok {

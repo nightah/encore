@@ -94,6 +94,50 @@ func TestRequestLogStatsDefaults(t *testing.T) {
 	assert.Equal(t, []StatCount{{Key: "error", Total: DefaultStatsTop + 2, Failed: DefaultStatsTop + 2}}, got.Outcomes, "with no unlinked error, no failure is an unlinked Echo's")
 }
 
+func TestRequestLogStatsTitleSlots(t *testing.T) {
+	db, clk := openTest(t, Options{})
+	ctx := t.Context()
+	repo := db.RequestLog()
+
+	require.NoError(t, repo.Insert(ctx, &RequestLogEntry{Slots: json.RawMessage(`{"Movie":"dune"}`), Outcome: "not_found"}))
+	require.NoError(t, repo.Insert(ctx, &RequestLogEntry{Slots: json.RawMessage(`{"Show":"bluey"}`), Outcome: "not_found"}))
+
+	testCases := []struct {
+		name string
+		have []string
+		want []StatCount
+	}{
+		{name: "ShouldHearNothingWithoutSlots", have: nil, want: []StatCount{}},
+		{name: "ShouldReadOneSlot", have: []string{"Movie"}, want: []StatCount{{Key: "dune", Total: 1}}},
+		{name: "ShouldReadEverySlot", have: []string{"Movie", "Show"}, want: []StatCount{{Key: "bluey", Total: 1}, {Key: "dune", Total: 1}}},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := repo.Stats(ctx, RequestStatsQuery{From: clk.Now().Add(-time.Hour), To: clk.Now().Add(time.Hour), TitleSlots: tc.have})
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, got.Titles)
+		})
+	}
+}
+
+func TestFoldTitles(t *testing.T) {
+	testCases := []struct {
+		name string
+		have []titleCount
+		want []StatCount
+	}{
+		{name: "ShouldFoldAGreekFinalSigma", have: []titleCount{{StatCount: StatCount{Key: "ΚΌΣΜΟΣ", Total: 1}}, {StatCount: StatCount{Key: "Κόσμος", Total: 2}, played: true}}, want: []StatCount{{Key: "Κόσμος", Total: 3}}},
+		{name: "ShouldFoldASharpS", have: []titleCount{{StatCount: StatCount{Key: "Der große Diktator", Total: 1}, played: true}, {StatCount: StatCount{Key: "DER GROSSE DIKTATOR", Total: 1}}}, want: []StatCount{{Key: "Der große Diktator", Total: 2}}},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.want, foldTitles(tc.have, DefaultStatsTop))
+		})
+	}
+}
+
 // BenchmarkRequestLogStats counts a large log: a busy household over a long retention window.
 func BenchmarkRequestLogStats(b *testing.B) {
 	const entries = 100_000

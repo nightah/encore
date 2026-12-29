@@ -75,6 +75,19 @@ function serveStats(make: (days: number) => RequestStats = stats) {
   );
 }
 
+const request = {
+  device_id: 1,
+  device_name: "Lounge Echo Show",
+  duration_ms: 120,
+  heard: "pause",
+  intent: "Pause",
+  locale: "en-AU",
+  outcome: "ok",
+  simulated: false,
+  target: "Lounge",
+  time: new Date().toISOString(),
+};
+
 describe("Usage stats", () => {
   it("counts the week by default once the stats arrive", async () => {
     let release = () => {};
@@ -204,24 +217,54 @@ describe("Usage stats", () => {
     const tiles = (await screen.findByText("Success rate")).closest("dl");
     if (!(tiles instanceof HTMLElement)) throw new Error("no tiles");
     expect(within(tiles).getByText("21")).toBeInTheDocument();
-    await waitFor(() => expect(FakeEventSource.open).toBeGreaterThan(0));
 
-    const request = {
-      device_id: 1,
-      device_name: "Lounge Echo Show",
-      duration_ms: 120,
-      heard: "pause",
-      intent: "Pause",
-      locale: "en-AU",
-      outcome: "ok",
-      target: "Lounge",
-      time: new Date().toISOString(),
-    };
     FakeEventSource.emit("request", { ...request, id: 9100, simulated: true });
-    FakeEventSource.emit("request", { ...request, id: 9101, simulated: false });
+    FakeEventSource.emit("request", { ...request, id: 9101 });
 
     expect(await within(tiles).findByText("22")).toBeInTheDocument();
     expect(served).toBe(2);
+  });
+
+  it("counts a request that arrives while the first count is on its way", async () => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let counted = () => {};
+    const firstCount = new Promise<void>((resolve) => {
+      counted = resolve;
+    });
+    let served = 0;
+    server.use(
+      http.get("*/api/v1/requests/stats", async () => {
+        const total = 20 + ++served;
+        if (served === 1) {
+          counted();
+          await held;
+        }
+        return HttpResponse.json({ ...stats(7), total });
+      }),
+    );
+    renderApp("/request-log/stats");
+    expect(await screen.findByText("Counting requests…")).toBeInTheDocument();
+    await firstCount;
+
+    FakeEventSource.emit("request", { ...request, id: 9100 });
+    release();
+
+    expect(await screen.findByText("22")).toBeInTheDocument();
+  });
+
+  it("keeps the last count on screen when counting again fails", async () => {
+    serveStats();
+    renderApp("/request-log/stats");
+    await screen.findByText("Bluey");
+
+    failWith("get", "/requests/stats", 500, "database is locked");
+    FakeEventSource.emit("request", { ...request, id: 9100 });
+
+    expect(await screen.findByText(/database is locked/)).toBeInTheDocument();
+    expect(screen.getByText("Bluey")).toBeInTheDocument();
   });
 
   it("opens from the request log", async () => {

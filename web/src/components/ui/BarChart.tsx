@@ -63,7 +63,8 @@ export function BarChart({
           );
         })}
       </svg>
-      <div aria-hidden="true" className="flex font-mono text-[11px] text-muted">
+      {/* The drawing runs left to right in every language, so its labels do too. */}
+      <div aria-hidden="true" dir="ltr" className="flex font-mono text-[11px] text-muted">
         {bars.map((bar, index) => (
           <span key={bar.key} className="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center">
             {index % labelEvery === 0 ? (bar.axisLabel ?? bar.label) : ""}

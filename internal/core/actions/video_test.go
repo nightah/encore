@@ -129,6 +129,7 @@ func TestShuffleShow(t *testing.T) {
 	o := newService().ShuffleShow(t.Context(), target, "severance", nil)
 	assert.Equal(t, "playback.shuffling", o.Say.ID)
 	assert.Equal(t, []string{"Play tvshow/10 shuffle limit 25"}, backend.Calls())
+	assert.Equal(t, &media.Item{Kind: media.KindTVShow, ID: 10, Title: "Severance"}, o.Played)
 }
 
 func TestBinge(t *testing.T) {

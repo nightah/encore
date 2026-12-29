@@ -52,6 +52,28 @@ func TestStatsBuckets(t *testing.T) {
 	assert.Equal(t, 23*time.Hour, days[6].Sub(days[5]), "the day the clocks went forward is shorter")
 }
 
+func TestStatsBucketsInARepeatedHour(t *testing.T) {
+	t.Parallel()
+
+	// Clocks in Melbourne went back an hour at 3am on 5 April 2026, so 2am to 3am came twice.
+	testCases := []struct {
+		name string
+		now  time.Time
+		want time.Time
+	}{
+		{name: "ShouldEndInTheFirstOccurrence", now: time.Date(2026, 4, 4, 15, 30, 0, 0, time.UTC), want: time.Date(2026, 4, 4, 15, 0, 0, 0, time.UTC)},
+		{name: "ShouldEndInTheSecondOccurrence", now: time.Date(2026, 4, 4, 16, 30, 0, 0, time.UTC), want: time.Date(2026, 4, 4, 16, 0, 0, 0, time.UTC)},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			hours, _ := statsBuckets(tc.now, mustZone(t, "Australia/Melbourne"), 1)
+			assert.Equal(t, tc.want, hours[23].UTC())
+			assert.Equal(t, tc.want.Add(-23*time.Hour), hours[0].UTC())
+		})
+	}
+}
+
 func TestFoldStats(t *testing.T) {
 	t.Parallel()
 
@@ -199,8 +221,19 @@ func TestRequestStatsEndpoint(t *testing.T) {
 	assert.Len(t, week.OverTime, 7)
 	assert.Equal(t, 3, week.Total)
 
-	for _, q := range []string{"?days=0", "?days=8", "?days=x"} {
-		assert.Equal(t, http.StatusUnprocessableEntity, c.do(http.MethodGet, "/api/v1/requests/stats"+q, nil).status, q)
+	testCases := []struct {
+		name string
+		have string
+	}{
+		{name: "ShouldRejectNoDays", have: "0"},
+		{name: "ShouldRejectMoreDaysThanTheLogKeeps", have: "8"},
+		{name: "ShouldRejectDaysThatAreNotANumber", have: "x"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, http.StatusUnprocessableEntity, c.do(http.MethodGet, "/api/v1/requests/stats?days="+tc.have, nil).status)
+		})
 	}
 }
 
@@ -212,6 +245,9 @@ func TestRequestStatsCountsAnAnsweredQuestionOnce(t *testing.T) {
 	})
 
 	voice := &alexa.Handler{Service: h.api.opts.Actions, Speech: h.api.opts.Speech, Targets: h.app, Recorder: h.app.Recorder(), Log: h.api.log}
+
+	logged := make(chan struct{}, 2)
+	t.Cleanup(h.app.DB().RequestLog().Subscribe(func(store.RequestLogEntry) { logged <- struct{}{} }))
 
 	var session map[string]any
 
@@ -240,16 +276,12 @@ func TestRequestStatsCountsAnAnsweredQuestionOnce(t *testing.T) {
 	assert.Contains(t, say("PlayMedia", "Query", "the office"), "Did you mean The Office")
 	assert.Contains(t, say("ChooseMatch", "Which", "newer"), "Playing The Office (US)")
 
-	c := h.admin()
+	<-logged
+	<-logged
 
 	var got RequestStats
 
-	require.Eventually(t, func() bool {
-		c.json(http.MethodGet, "/api/v1/requests/stats?days=1", nil, http.StatusOK, &got)
-
-		return got.Total == 2
-	}, 10*time.Second, 20*time.Millisecond, "both requests are logged")
-
+	h.admin().json(http.MethodGet, "/api/v1/requests/stats?days=1", nil, http.StatusOK, &got)
 	assert.ElementsMatch(t, []StatsOutcome{{Outcome: "asked", Total: 1}, {Outcome: "played", Total: 1}}, got.Outcomes)
 	assert.Equal(t, []StatsCount{{Name: "The Office (US)", Total: 1}}, got.Titles)
 }
@@ -260,10 +292,22 @@ func TestRequestStatsDatabaseErrors(t *testing.T) {
 	c := h.admin()
 	faults := testkit.NewFaults(t, filepath.Join(dir, store.FileName))
 
-	for _, table := range []string{"request_log", "echo_devices", "rooms"} {
-		faults.Inject(testkit.Fault{Op: testkit.Read, Table: table})
-		assert.Equal(t, http.StatusInternalServerError, c.do(http.MethodGet, "/api/v1/requests/stats", nil).status, table)
-		faults.Clear()
+	testCases := []struct {
+		name  string
+		table string
+	}{
+		{name: "ShouldReportReadingTheRequestLog", table: "request_log"},
+		{name: "ShouldReportReadingTheEchoDevices", table: "echo_devices"},
+		{name: "ShouldReportReadingTheRooms", table: "rooms"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			faults.Inject(testkit.Fault{Op: testkit.Read, Table: tc.table})
+			defer faults.Clear()
+
+			assert.Equal(t, http.StatusInternalServerError, c.do(http.MethodGet, "/api/v1/requests/stats", nil).status)
+		})
 	}
 
 	assert.Equal(t, http.StatusOK, c.do(http.MethodGet, "/api/v1/requests/stats", nil).status)
@@ -281,7 +325,7 @@ func TestFoldStatsNamesTheServersZone(t *testing.T) {
 	assert.Equal(t, "UTC-07:00", got.Timezone)
 	assert.Equal(t, "2026-11-11T00:00", got.OverTime[0].Local, "midnight where the server is, though 07:00 in UTC")
 	assert.Equal(t, "2026-11-11T07:00:00Z", got.OverTime[0].Start.UTC().Format(time.RFC3339))
-	assert.Equal(t, "Asia/Kolkata", zoneName(mustZone(t, "Asia/Kolkata"), starts[0]))
+	assert.Equal(t, "Australia/Melbourne", zoneName(mustZone(t, "Australia/Melbourne"), starts[0]))
 }
 
 func TestZoneNameKeepsTheNameTZGives(t *testing.T) {

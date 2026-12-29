@@ -77,7 +77,8 @@ func statsBuckets(now time.Time, loc *time.Location, days int) ([]time.Time, str
 	now = now.In(loc)
 
 	if days <= 1 {
-		hour := time.Date(now.Year(), now.Month(), now.Day(), now.Hour(), 0, 0, 0, loc)
+		// Taken back from now rather than built with time.Date, which can't tell which of an hour a clock change repeats is meant.
+		hour := now.Add(-time.Duration(now.Minute())*time.Minute - time.Duration(now.Second())*time.Second - time.Duration(now.Nanosecond()))
 		out := make([]time.Time, statsHours)
 
 		// Stepping by an hour of elapsed time keeps the hours a clock change repeats or skips.

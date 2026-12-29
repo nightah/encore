@@ -83,7 +83,7 @@ func (s *Service) Artist(ctx context.Context, t Target, req MusicRequest, progre
 			id = "playback.shuffling"
 		}
 
-		return done(say(id, map[string]string{"title": doc.Title}))
+		return played(doc, say(id, map[string]string{"title": doc.Title}))
 	}
 
 	songs, err := s.items(ctx, t, media.KindSong)
@@ -362,5 +362,5 @@ func (s *Service) Playlist(ctx context.Context, t Target, name string, shuffle b
 		id = "playlist.shuffling"
 	}
 
-	return done(say(id, map[string]string{"playlist": doc.Title}))
+	return played(doc, say(id, map[string]string{"playlist": doc.Title}))
 }

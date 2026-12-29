@@ -11,6 +11,9 @@ import type {
 
 const HOUR = 3_600_000;
 
+/** The slots the server looks for a title in, in its order. */
+const TITLE_SLOTS = ["Movie", "Show", "Query", "Title", "Artist", "Album", "Song", "Playlist", "Channel"];
+
 function bump<T extends { total: number; failed?: number }>(
   map: Map<string, T>,
   key: string,
@@ -87,7 +90,8 @@ export function requestStats(
     if (fail) failed++;
     bump(outcomes, r.outcome, () => ({ outcome: r.outcome, total: 0 }), false);
     bump(intents, r.intent, () => ({ failed: 0, name: r.intent, total: 0 }), fail);
-    const title = r.outcome === "played" ? (r.match?.candidates[0]?.title ?? r.heard) : r.heard;
+    const asked = TITLE_SLOTS.map((slot) => r.slots[slot]).find(Boolean);
+    const title = r.outcome === "played" ? (r.match?.candidates[0]?.title ?? asked) : asked;
     if (title && r.outcome !== "asked")
       bump(titles, title.toLowerCase(), () => ({ failed: 0, name: title, total: 0 }), fail);
     const device = devices.find((d) => d.id === r.device_id);

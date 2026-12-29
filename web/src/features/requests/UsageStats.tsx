@@ -53,12 +53,14 @@ export function UsageStats({ days }: { days: StatsRange }) {
   const { t } = useTranslation("requests");
   const { data, error, refetch, isPending } = useRequestStats(days);
 
-  if (error) return <ErrorState error={error} onRetry={() => refetch()} />;
   if (isPending) return <LoadingBlock label={t("stats.loading")} />;
-  if (data.total === 0) {
-    return <EmptyState title={t("stats.empty.title")}>{t("stats.empty.body")}</EmptyState>;
-  }
-  return <StatsBody stats={data} />;
+  return (
+    <>
+      {error ? <ErrorState error={error} onRetry={() => refetch()} /> : null}
+      {data?.total === 0 ? <EmptyState title={t("stats.empty.title")}>{t("stats.empty.body")}</EmptyState> : null}
+      {data?.total ? <StatsBody stats={data} /> : null}
+    </>
+  );
 }
 
 function StatsBody({ stats }: { stats: RequestStats }) {

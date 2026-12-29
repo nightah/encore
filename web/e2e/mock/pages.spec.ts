@@ -96,6 +96,27 @@ test("settings shows the right fields for each sign-in method", async ({ page })
   await expect(page.getByRole("radio", { name: /Trusted proxy headers/ })).toBeChecked();
 });
 
+test("the usage charts' axis labels sit under their bars in Arabic", async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem("encore.language", "ar"));
+  await page.goto("./?mock=configured");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.locator('nav a[href$="/request-log"]').first().click();
+  await page.locator('a[href$="/request-log/stats"]').click();
+
+  const byHour = page.locator("figure").nth(1);
+  await expect(byHour).toBeVisible();
+  const offsets = await byHour.evaluate((figure) => {
+    const middle = (el: Element) => {
+      const box = el.getBoundingClientRect();
+      return box.left + box.width / 2;
+    };
+    const labels = figure.querySelectorAll("svg + div > span");
+    return [...figure.querySelectorAll("g")].map((bar, i) => Math.abs(middle(bar) - middle(labels[i] as Element)));
+  });
+  expect(offsets).toHaveLength(24);
+  expect(Math.max(...offsets)).toBeLessThan(1);
+});
+
 test("the usage charts' tables are only read out", async ({ page }) => {
   await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Request log" }).click();
   await page.getByRole("link", { name: "Usage stats" }).click();
