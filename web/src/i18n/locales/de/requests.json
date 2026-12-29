@@ -17,10 +17,10 @@
     "note": "Hinweis",
     "replay": "Wiederholen (Probelauf)",
     "replayResult": {
-      "defaultTarget": "Kein Raum genannt, also die Standard-Kodi-Instanz.",
+      "defaultTarget": "",
       "label": "Ergebnis der Wiederholung",
       "noCalls": "Keine Kodi-Aufrufe.",
-      "searchedFor": "Gesucht nach „{{query}}“.",
+      "searchedFor": "",
       "title": "Wiederholung gegen den aktuellen Index (Kodi bleibt unberührt)",
       "topMatch": "Bester Treffer: {{title}}, {{score}}.",
       "wouldCall": "Würde aufrufen",

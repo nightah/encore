@@ -17,10 +17,10 @@
     "note": "Nota",
     "replay": "Ripeti (simulazione)",
     "replayResult": {
-      "defaultTarget": "Nessuna stanza indicata, quindi l'istanza di Kodi predefinita.",
+      "defaultTarget": "",
       "label": "Risultato della simulazione",
       "noCalls": "Nessuna chiamata a Kodi.",
-      "searchedFor": "Cercato «{{query}}».",
+      "searchedFor": "",
       "title": "Simulazione sull'indice attuale (Kodi non viene toccato)",
       "topMatch": "Miglior corrispondenza: {{title}}, {{score}}.",
       "wouldCall": "Chiamerebbe",

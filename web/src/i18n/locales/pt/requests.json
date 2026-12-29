@@ -17,10 +17,10 @@
     "note": "Observação",
     "replay": "Repetir (simulação)",
     "replayResult": {
-      "defaultTarget": "Nenhum cômodo indicado, então a instância do Kodi padrão.",
+      "defaultTarget": "",
       "label": "Resultado da repetição",
       "noCalls": "Nenhuma chamada ao Kodi.",
-      "searchedFor": "Pesquisou “{{query}}”.",
+      "searchedFor": "",
       "title": "Repetição com o índice atual (o Kodi não é acionado)",
       "topMatch": "Melhor correspondência: {{title}}, {{score}}.",
       "wouldCall": "Chamaria",

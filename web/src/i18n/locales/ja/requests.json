@@ -17,10 +17,10 @@
     "note": "メモ",
     "replay": "リプレイ（ドライラン）",
     "replayResult": {
-      "defaultTarget": "部屋の指定がないため、既定の Kodi インスタンスを使います。",
+      "defaultTarget": "",
       "label": "リプレイの結果",
       "noCalls": "Kodi の呼び出しはありません。",
-      "searchedFor": "「{{query}}」を検索。",
+      "searchedFor": "",
       "title": "現在のインデックスに対してリプレイ（Kodi は操作しません）",
       "topMatch": "最上位の一致：{{title}}、{{score}}。",
       "wouldCall": "呼び出す内容",
