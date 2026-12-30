@@ -10,6 +10,7 @@
     },
     "copied": "Gekopieerd",
     "copy": "JSON kopiëren",
+    "fixInLibrary": "",
     "intent": "Intent",
     "kodiCalls": "Kodi-aanroepen",
     "loading": "Verzoek laden…",
@@ -71,6 +72,50 @@
     "retention": "laatste 500 verzoeken of 7 dagen bewaard"
   },
   "newRequest": "Nieuw verzoek van {{device}}{{heard}}",
+  "stats": {
+    "busiestHour": "",
+    "chart": {
+      "failed": "",
+      "period": "",
+      "requests": ""
+    },
+    "description": "",
+    "devices": {
+      "forgotten": "",
+      "title": "",
+      "unnamed": ""
+    },
+    "empty": {
+      "body": "",
+      "title": ""
+    },
+    "failed": "",
+    "hourOfDay": {
+      "hour": "",
+      "title": ""
+    },
+    "intents": "",
+    "link": "",
+    "loading": "",
+    "outcomes": "",
+    "overTime": "",
+    "range": {
+      "day": "",
+      "label": "",
+      "threeDays": "",
+      "week": ""
+    },
+    "requests": "",
+    "rooms": {
+      "none": "",
+      "title": ""
+    },
+    "share": "",
+    "success": "",
+    "title": "",
+    "titles": "",
+    "zone": ""
+  },
   "title": "Verzoekenlogboek",
   "unnamedDevice": "een naamloze Echo"
 }
