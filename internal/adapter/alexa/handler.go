@@ -255,9 +255,11 @@ func (h *Handler) handle(ctx context.Context, env *RequestEnvelope, tr *requestT
 			return h.respond(locale, askAgain(env, "question.again", *question), false), nil
 		}
 
+		// Unlike AMAZON.FallbackIntent it carries the words that were said, so the request log notes it for the phrases that didn't match.
 		msg := fallbackMessage()
+		o := actions.Outcome{Say: msg, Reprompt: &msg, Note: fallbackNote}
 
-		return h.respond(locale, actions.Outcome{Say: msg, Reprompt: &msg}, false), nil
+		return h.respond(locale, o, false), &o
 	case "IdentifyEcho":
 		o := h.identify(ctx, deviceID)
 
@@ -653,7 +655,7 @@ func describeOutcome(o actions.Outcome) string {
 		return "played"
 	case len(o.Pending) > 0 || o.Followup != nil:
 		return "asked"
-	case o.Say.ID == "match.not_found":
+	case o.Say.ID == "match.not_found", o.Say.ID == "music.not_found_by", o.Say.ID == "music.not_found_on":
 		return "not_found"
 	default:
 		return "ok"

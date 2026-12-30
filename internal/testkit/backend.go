@@ -290,7 +290,7 @@ func Docs(items ...media.Item) []match.Doc {
 // Search implements actions.Matcher.
 func (m *Matcher) Search(_ context.Context, q match.Query) (match.Result, error) {
 	text := strings.ToLower(strings.TrimSpace(q.Text))
-	res := match.Result{Normalized: text}
+	res := match.Result{Query: q.Text, Normalized: text}
 
 	var exact, partial []match.Candidate
 

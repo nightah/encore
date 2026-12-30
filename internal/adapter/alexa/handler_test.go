@@ -615,6 +615,19 @@ func TestSessionEndLogsWhy(t *testing.T) {
 	assert.Equal(t, "ok", plain.Outcome)
 }
 
+// TestUnknownAnswerOutsideAQuestionIsNoted checks an answer Encore can't act on outside a question is logged as a fallback with its words, so it is listed among the phrases that didn't match.
+func TestUnknownAnswerOutsideAQuestionIsNoted(t *testing.T) {
+	h, _, rec := newHandler(t)
+
+	var resp ResponseEnvelope
+	require.NoError(t, json.Unmarshal(serveBody(t, h, intentRequest(t, chooseIntent, map[string]slotSpec{"Answer": {value: "blorp"}})), &resp))
+	assert.Contains(t, speechOf(resp), "Sorry, I didn't catch that.")
+
+	require.Len(t, rec.entries, 1)
+	assert.Equal(t, fallbackNote, rec.entries[0].Note)
+	assert.Equal(t, "ok", rec.entries[0].Outcome)
+}
+
 func TestConfirmSound(t *testing.T) {
 	speech := func(confirm bool, golden string) map[string]any {
 		t.Helper()

@@ -616,6 +616,8 @@ type RequestDetail struct {
 	Timing    Nullable[Timing]  `json:"timing" doc:"How long each phase took; null for requests logged before Encore recorded it"`
 	Speech    string            `json:"speech"`
 	Note      string            `json:"note" doc:"Why the action did what it did, when it chose, e.g. why a skin search fell back to Global Search; empty otherwise"`
+
+	UnmatchedTarget Nullable[string] `json:"unmatched_target" doc:"For a request that GET /requests/unmatched lists, the Kodi instance it was aimed at, or empty for none; a fallback or an unanswered question takes that of the question before it. Null for a request that didn't go wrong"`
 }
 
 // Via is a room name said in a request ("on the TV"): the name that matched, whether it names the room or a device in it, and the room. Spoken equals Room when the room's own name was said.
@@ -737,6 +739,25 @@ type StatsRoom struct {
 	Name   string `json:"name"`
 	Total  int    `json:"total"`
 	Failed int    `json:"failed"`
+}
+
+// UnmatchedPage is a page of phrases that didn't match.
+type UnmatchedPage struct {
+	Items      []UnmatchedPhrase `json:"items"`
+	NextOffset *int              `json:"next_offset" doc:"Pass as offset= for the next page; null on the last page"`
+}
+
+// UnmatchedPhrase is one phrase that went wrong, with how often and when it last did.
+type UnmatchedPhrase struct {
+	Phrase        string    `json:"phrase" doc:"The normalised words, the group's key; empty when Alexa sent no words"`
+	Heard         string    `json:"heard" doc:"The words as Alexa last heard them"`
+	Count         int       `json:"count" doc:"Times this phrase went wrong since it was last dismissed; the turns of one exchange count once"`
+	LastSeen      time.Time `json:"last_seen"`
+	LastRequestID int64     `json:"last_request_id" doc:"The request log entry that last went wrong"`
+	Target        string    `json:"target" doc:"The Kodi instance the last request was aimed at; empty for none"`
+	LibraryID     *int64    `json:"library_id" doc:"The library of that Kodi instance, where an alias for the phrase belongs; null when there is none"`
+	Locale        string    `json:"locale"`
+	Reasons       []string  `json:"reasons" enum:"not_found,low_confidence,fallback,reprompts" doc:"What went wrong: a title that matched nothing, one too close to call, an utterance Alexa couldn't map to an intent, or a question Alexa gave up on after asking again"`
 }
 
 // Replay is a dry run of a logged request against the current index.

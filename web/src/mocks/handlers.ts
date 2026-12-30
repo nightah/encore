@@ -18,6 +18,7 @@ import type {
   DeployEventStep,
   Device,
   DiscoveredInstance,
+  DismissUnmatchedPhraseRequest,
   ErrorModel,
   ImportResult,
   Instance,
@@ -51,6 +52,7 @@ import type {
   TestResult,
   TitleAlias,
   TryPhraseRequest,
+  UnmatchedPage,
   UpdateDeviceRequest,
   UpdateRoomRequest,
   UpdateSkillContentRequest,
@@ -394,6 +396,7 @@ function scheduleHello() {
       target: db.instances[0]?.name ?? "",
       time: new Date().toISOString(),
       timing: { kodi_ms: 14, match_ms: 1, verify_ms: 3 },
+      unmatched_target: null,
       via: null,
     };
     db.requests.unshift(request);
@@ -1302,6 +1305,30 @@ export const handlers = [
     if (denied) return denied;
     const days = Number(new URL(request.url).searchParams.get("days") ?? 7);
     return json<RequestStats>(requestStats(db.requests, db.devices, db.rooms, days));
+  }),
+
+  http.get(`${API}/requests/unmatched`, ({ request }) => {
+    const denied = guard(request);
+    if (denied) return denied;
+    const params = new URL(request.url).searchParams;
+    const limit = Number(params.get("limit") ?? 20);
+    const offset = Number(params.get("offset") ?? 0);
+    const libraryId = Number(params.get("library_id") ?? 0);
+    const items = libraryId
+      ? db.unmatched.filter((p) => p.library_id === null || p.library_id === libraryId)
+      : db.unmatched;
+    return json<UnmatchedPage>({
+      items: items.slice(offset, offset + limit),
+      next_offset: items.length > offset + limit ? offset + limit : null,
+    });
+  }),
+
+  http.post(`${API}/requests/unmatched/dismiss`, async ({ request }) => {
+    const denied = guard(request);
+    if (denied) return denied;
+    const input = await body<DismissUnmatchedPhraseRequest>(request);
+    db.unmatched = db.unmatched.filter((p) => p.phrase !== input.phrase);
+    return new HttpResponse(null, { status: 204 });
   }),
 
   http.get(`${API}/requests/:id`, ({ request, params }) => {

@@ -26,4 +26,6 @@ export const keys = {
   skinProfiles: ["kodi", "skin-profiles"] as const,
   // Beside the request lists (keys.requests), which the event stream prepends to: stats are counted again instead.
   stats: ["requests", "stats"] as const,
+  unmatched: (libraryId: number) => [...keys.unmatchedAll, libraryId] as const,
+  unmatchedAll: ["requests", "unmatched"] as const,
 };

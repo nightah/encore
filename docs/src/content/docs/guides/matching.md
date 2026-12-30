@@ -40,6 +40,24 @@ When a title is hard to say or Alexa keeps hearing it differently, give it an al
 
 Rooms have aliases too; see [Echo devices and rooms](/encore/guides/echo-devices/#rooms).
 
+## Phrases that didn't match
+
+The **Library** page lists recent requests that went wrong, grouped by the phrase Alexa heard, so you can see which titles keep failing without reading the whole [request log](/encore/guides/request-log/). Each phrase shows how many times it went wrong, when it last did, the Kodi instance it was aimed at, a link to the latest request, and why:
+
+| Reason | Meaning |
+| --- | --- |
+| No match | Nothing in the library matched well enough. |
+| Low confidence | Encore wasn't sure enough to play anything, so it asked: a single title that might be the one, or two or more too close to call. |
+| Not understood | Alexa couldn't map what was said to any of the skill's commands (Amazon's fallback intent), or heard an answer when Encore hadn't asked a question. |
+| Gave up asking | Encore asked a question, Alexa didn't understand the answer, asked again, then ended the session (`EXCEEDED_MAX_REPROMPTS`). |
+
+Alexa sends no words for Amazon's fallback intent or a question it gave up on, so Encore groups them under the title the same Echo was asked about just before, within two minutes; one exchange counts once, however many turns it took. One with no question before it is listed as **Words Alexa didn't send**; it can be dismissed but not aliased.
+
+- **Add as alias for…** runs the phrase through the match tester and picks its top result; choose another candidate if that isn't the title you meant, then **Save alias**. The alias works straight away, and the phrase leaves the list.
+- **Dismiss** hides a phrase you don't want to fix from this library's list. It comes back, counting from then, if it goes wrong again.
+
+The list covers the library's Kodi instances, plus requests that weren't aimed at any. Requests from Amazon's simulator during a deploy's smoke test are left out. It is built from the request log, so it covers the same [retention](/encore/guides/request-log/#retention).
+
 ## Titles in the skill model
 
 When Encore deploys the skill, your library's titles, rooms, playlists, genres and music videos become slot values, each title with its aliases as synonyms. Amazon limits each interaction model to 1.5 MB, so Encore includes the most recently added or played titles of each kind up to a limit. Titles that don't fit can still be found by voice, because Encore's matcher always searches the whole library.

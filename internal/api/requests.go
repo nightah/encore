@@ -49,6 +49,10 @@ func (a *API) registerRequests(api huma.API) {
 			d := toDetail(e, devs)
 			a.fillRefs(ctx, &d)
 
+			if target, err := a.app.DB().RequestLog().UnmatchedTarget(ctx, e.ID); err == nil {
+				d.UnmatchedTarget = Some(target)
+			}
+
 			return &body[RequestDetail]{Body: d}, nil
 		})
 

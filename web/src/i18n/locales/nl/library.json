@@ -90,5 +90,29 @@
     "ask": "Zou vragen",
     "not_found": "Niet gevonden",
     "play": "Zou afspelen"
+  },
+  "unmatched": {
+    "addAlias": "Toevoegen als alias voor…",
+    "aliasFor": "Maak „{{phrase}}” een alias voor",
+    "aliasLabel": "Toevoegen als alias voor… „{{phrase}}”",
+    "body": "Recente verzoeken die misgingen, gegroepeerd op wat Alexa hoorde. Voeg een zin toe als alias zodat hij de volgende keer afspeelt, of verberg hem tot hij weer misgaat.",
+    "cancel": "Annuleren",
+    "dismiss": "Verbergen",
+    "dismissLabel": "„{{phrase}}” verbergen",
+    "more": "Meer tonen",
+    "noCandidates": "Niets in deze bibliotheek komt in de buurt, dus er is geen titel om hem aan te koppelen.",
+    "noWords": "Woorden die Alexa niet meestuurde",
+    "nothing": "Er is de laatste tijd niets misgegaan.",
+    "reasons": {
+      "fallback": "Niet begrepen",
+      "low_confidence": "Twijfelachtig",
+      "not_found": "Geen match",
+      "reprompts": "Stopte met vragen"
+    },
+    "save": "Alias opslaan",
+    "seen_one": "{{count, number}} keer · {{when}}",
+    "seen_other": "{{count, number}} keer · {{when}}",
+    "title": "Zinnen zonder match",
+    "viewRequest": "Verzoek bekijken"
   }
 }

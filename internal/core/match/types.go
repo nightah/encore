@@ -74,6 +74,8 @@ type Decision int
 
 // Result is a ranked search result.
 type Result struct {
+	// Query is the text searched for, as given.
+	Query string
 	// Normalized is the query after normalisation, for logs and the match tester.
 	Normalized string
 	// Candidates are sorted by Score, highest first, with duplicates of the same Doc merged.

@@ -513,6 +513,50 @@ describe("Request log", () => {
     expect(screen.getByText("No candidates.")).toBeInTheDocument();
   });
 
+  it("opens a phrase that didn't match in its Kodi instance's library", async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp("/request-log?id=1001");
+
+    await user.click(await screen.findByRole("link", { name: "Fix in Library" }));
+
+    expect(await screen.findByRole("region", { name: "Phrases that didn't match" })).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ kodi: "Lounge" });
+  });
+
+  it("opens the library of the question a fallback followed", async () => {
+    const user = userEvent.setup();
+    const request = getDb().requests.find((r) => r.id === 1001);
+    if (!request) throw new Error("no sample request");
+    Object.assign(request, {
+      intent: "AMAZON.FallbackIntent",
+      match: null,
+      target: "",
+      unmatched_target: "Kids' room",
+    });
+    const kids = getDb().libraries.find((l) => l.members.some((m) => m.name === "Kids' room"));
+    renderApp("/request-log?id=1001");
+
+    await user.click(await screen.findByRole("link", { name: "Fix in Library" }));
+
+    expect(await screen.findByRole("combobox", { name: "Library" })).toHaveValue(String(kids?.id));
+  });
+
+  it("opens the default library for a phrase that reached no Kodi instance", async () => {
+    const request = getDb().requests.find((r) => r.id === 1001);
+    if (!request) throw new Error("no sample request");
+    request.target = "";
+    request.unmatched_target = "";
+    renderApp("/request-log?id=1001");
+
+    expect(await screen.findByRole("link", { name: "Fix in Library" })).toHaveAttribute("href", "/library");
+  });
+
+  it("doesn't offer to fix a request that played", async () => {
+    renderApp("/request-log?id=1004");
+    expect(await screen.findByRole("button", { name: "Copy JSON" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Fix in Library" })).not.toBeInTheDocument();
+  });
+
   it("copies a request as JSON", async () => {
     const user = userEvent.setup();
     renderApp("/request-log?id=1002");

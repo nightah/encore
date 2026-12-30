@@ -14,7 +14,7 @@ import { useReplayRequest, useRequest } from "@api/requests";
 import { Heard } from "@components/Heard";
 import { KindPill } from "@components/KindPill";
 import { requestSource } from "@components/requestLabels";
-import { Button } from "@components/ui/Button";
+import { Button, ButtonLink } from "@components/ui/Button";
 import { Label } from "@components/ui/Card";
 import { cn } from "@components/ui/cn";
 import { Meter, SegmentBar } from "@components/ui/Meter";
@@ -232,6 +232,11 @@ export function RequestDetailPane({ id, inline = false }: { id: number; inline?:
           </h2>
         </div>
         <div className="flex flex-wrap gap-2">
+          {detail.unmatched_target !== null ? (
+            <ButtonLink to="/library" search={{ kodi: detail.unmatched_target || undefined }}>
+              {t("detail.fixInLibrary")}
+            </ButtonLink>
+          ) : null}
           <Button onClick={() => replay.mutate(detail.id)} pending={replay.isPending}>
             {t("detail.replay")}
           </Button>

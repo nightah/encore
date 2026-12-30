@@ -89,5 +89,28 @@
     "ask": "確認する",
     "not_found": "見つかりません",
     "play": "再生する"
+  },
+  "unmatched": {
+    "addAlias": "エイリアスとして追加…",
+    "aliasFor": "「{{phrase}}」をエイリアスにするタイトル",
+    "aliasLabel": "エイリアスとして追加… 「{{phrase}}」",
+    "body": "最近うまくいかなかったリクエストを、Alexa が聞き取った内容ごとにまとめています。次回再生されるようにフレーズをエイリアスとして追加するか、再びうまくいかなくなるまで非表示にできます。",
+    "cancel": "キャンセル",
+    "dismiss": "非表示",
+    "dismissLabel": "「{{phrase}}」を非表示",
+    "more": "さらに表示",
+    "noCandidates": "このライブラリに近いものがないため、エイリアスを設定できるタイトルがありません。",
+    "noWords": "Alexa が送らなかった言葉",
+    "nothing": "最近うまくいかなかったものはありません。",
+    "reasons": {
+      "fallback": "理解されず",
+      "low_confidence": "確信度が低い",
+      "not_found": "一致なし",
+      "reprompts": "聞き直しを断念"
+    },
+    "save": "エイリアスを保存",
+    "seen_other": "{{count, number}} 回 · {{when}}",
+    "title": "一致しなかったフレーズ",
+    "viewRequest": "リクエストを表示"
   }
 }

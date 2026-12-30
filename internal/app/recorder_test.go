@@ -143,7 +143,7 @@ func TestRecorderRow(t *testing.T) {
 	})
 
 	t.Run("ShouldLogOnlyTheTopCandidates", func(t *testing.T) {
-		res := &match.Result{Normalized: "dune", Decision: match.DecisionAsk, Margin: 0.01}
+		res := &match.Result{Query: "The Dune", Normalized: "dune", Decision: match.DecisionAsk, Margin: 0.01}
 		for i := range maxLoggedCandidates + 3 {
 			res.Candidates = append(res.Candidates, match.Candidate{Doc: match.Doc{Title: fmt.Sprintf("Dune %d", i), Ref: media.Ref{Kind: media.KindMovie, ID: i + 1}}, Score: 0.9})
 		}
@@ -154,6 +154,7 @@ func TestRecorderRow(t *testing.T) {
 		require.NoError(t, json.Unmarshal(row.Match, &m))
 		assert.Len(t, m.Candidates, maxLoggedCandidates)
 		assert.Equal(t, "Dune 0", m.Candidates[0].Title)
+		assert.Equal(t, "The Dune", m.Query)
 		assert.Equal(t, "dune", m.Normalized)
 		assert.Equal(t, "ask", m.Decision)
 		assert.InDelta(t, 0.01, m.Margin, 1e-9)

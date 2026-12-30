@@ -171,6 +171,29 @@ func TestRoomInSearchQuery(t *testing.T) {
 	require.Len(t, rec.entries, 1)
 	assert.Equal(t, "Bedroom", rec.entries[0].Target)
 	assert.Equal(t, "hot fuzz in the bedroom", rec.entries[0].Slots["Query"], "the log keeps what was heard")
+	require.NotNil(t, rec.entries[0].Match)
+	assert.Equal(t, "hot fuzz", rec.entries[0].Match.Query, "and what was searched for, without the room")
+}
+
+func TestMusicByAnotherArtistIsLoggedAsNotFound(t *testing.T) {
+	testCases := []struct {
+		name  string
+		have  string
+		slots map[string]slotSpec
+	}{
+		{name: "ShouldLogASongByAnotherArtist", have: "ListenToSong", slots: map[string]slotSpec{"Song": {value: "zzyzx"}, "Artist": {value: "queen"}}},
+		{name: "ShouldLogASongOnAnotherAlbum", have: "ListenToSong", slots: map[string]slotSpec{"Song": {value: "zzyzx"}, "Album": {value: "innuendo"}}},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			h, _, _, rec := newRoomHandler(t)
+			serveBody(t, h, intentRequest(t, tc.have, tc.slots))
+
+			require.Len(t, rec.entries, 1)
+			assert.Equal(t, "not_found", rec.entries[0].Outcome)
+		})
+	}
 }
 
 func TestRoomWithoutArticleInSearchQuery(t *testing.T) {

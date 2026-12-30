@@ -190,6 +190,30 @@ describe("Library page", () => {
     await waitFor(() => expect(log.some((r) => r.path.startsWith(`/libraries/${other.id}/recent`))).toBe(true));
   });
 
+  it("opens on the library of the Kodi instance in the address, until another is picked", async () => {
+    const user = userEvent.setup();
+    renderApp("/library?kodi=Kids'%20room");
+    const picker = await screen.findByRole("combobox", { name: "Library" });
+    const kids = getDb().libraries.find((l) => l.members.some((m) => m.name === "Kids' room"));
+    expect(kids?.id).not.toBe(3);
+    expect(picker).toHaveValue(String(kids?.id));
+
+    await user.selectOptions(picker, "3");
+    expect(picker).toHaveValue("3");
+  });
+
+  it("opens on the default library when the address names a Kodi instance it doesn't know", async () => {
+    renderApp("/library?kodi=Attic");
+    expect(await screen.findByRole("combobox", { name: "Library" })).toHaveValue("3");
+  });
+
+  it("shows the phrases that didn't match before the match tester", async () => {
+    renderApp("/library");
+    const phrases = await screen.findByRole("region", { name: "Phrases that didn't match" });
+    const tester = screen.getByRole("region", { name: "Match tester" });
+    expect(phrases.compareDocumentPosition(tester)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it("restricts the match tester to the chosen media type and ignores an empty query", async () => {
     const user = userEvent.setup();
     const log = recordRequests();
@@ -228,7 +252,9 @@ describe("Library page", () => {
 
     expect(await screen.findByText("Nothing in this library comes close.")).toBeInTheDocument();
     expect(screen.queryByRole("table", { name: "Match candidates" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /as an alias/ })).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Match tester" })).queryByRole("button", { name: /as an alias/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("won't alias a result the server can't name", async () => {

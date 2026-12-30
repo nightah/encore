@@ -18,6 +18,8 @@ Each entry shows the time, the Echo, the locale, the intent, what Alexa heard, t
 
 Filter by Echo, by outcome or by text.
 
+The **Library** page groups the requests that went wrong by phrase, with counts, so a title Alexa keeps mishearing can be given an alias in one step; see [phrases that didn't match](/encore/guides/matching/#phrases-that-didnt-match). **Fix in Library** on a request that went wrong opens that list for its Kodi instance.
+
 ## Request details
 
 Opening an entry shows:

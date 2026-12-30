@@ -94,5 +94,33 @@
     "ask": "ستسأل",
     "not_found": "غير موجود",
     "play": "ستشغّل"
+  },
+  "unmatched": {
+    "addAlias": "إضافة كاسم بديل لـ…",
+    "aliasFor": "اجعل «{{phrase}}» اسمًا بديلًا لـ",
+    "aliasLabel": "إضافة كاسم بديل لـ… «{{phrase}}»",
+    "body": "الطلبات الأخيرة التي لم تنجح، مجمّعة حسب ما سمعته Alexa. أضف العبارة كاسم بديل لتُشغَّل في المرة القادمة، أو تجاهلها حتى تفشل مرة أخرى.",
+    "cancel": "إلغاء",
+    "dismiss": "تجاهل",
+    "dismissLabel": "تجاهل «{{phrase}}»",
+    "more": "عرض المزيد",
+    "noCandidates": "لا شيء في هذه المكتبة قريب منها، لذا لا يوجد عنوان تُجعل اسمًا بديلًا له.",
+    "noWords": "كلمات لم ترسلها Alexa",
+    "nothing": "لم يفشل شيء مؤخرًا.",
+    "reasons": {
+      "fallback": "لم تُفهم",
+      "low_confidence": "ثقة منخفضة",
+      "not_found": "لا تطابق",
+      "reprompts": "توقفت عن السؤال"
+    },
+    "save": "حفظ الاسم البديل",
+    "seen_few": "{{count, number}} مرات · {{when}}",
+    "seen_many": "{{count, number}} مرة · {{when}}",
+    "seen_one": "{{count, number}} مرة · {{when}}",
+    "seen_other": "{{count, number}} مرة · {{when}}",
+    "seen_two": "مرتان · {{when}}",
+    "seen_zero": "{{count, number}} مرة · {{when}}",
+    "title": "عبارات لم تتطابق",
+    "viewRequest": "عرض الطلب"
   }
 }
