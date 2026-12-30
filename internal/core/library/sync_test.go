@@ -14,6 +14,21 @@ import (
 
 var errRefused = errors.New("refused")
 
+func TestSyncReportsAnUnreachableBackendOnce(t *testing.T) {
+	b := seed()
+	b.mu.Lock()
+	b.fail[media.KindMovie] = media.ErrUnreachable
+	b.fail[media.KindTVShow] = media.ErrUnreachable
+	b.mu.Unlock()
+
+	c, _ := newCatalog(b, newClock(), Options{Kinds: []media.Kind{media.KindMovie, media.KindTVShow}})
+
+	err := c.Sync(t.Context())
+
+	require.ErrorIs(t, err, media.ErrUnreachable)
+	require.EqualError(t, err, media.ErrUnreachable.Error())
+}
+
 func TestDeltaKeepsGoingPastAFailingKind(t *testing.T) {
 	b := seed()
 	c, rec := newCatalog(b, newClock(), Options{Kinds: []media.Kind{media.KindMovie, media.KindTVShow}})

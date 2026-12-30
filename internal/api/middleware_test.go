@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -249,4 +250,26 @@ func TestSessionLookupFailureIsAnInternalError(t *testing.T) {
 	require.Equal(t, http.StatusInternalServerError, resp.status, "not a 401 that would send the admin to sign in again")
 	assert.Equal(t, "internal error", resp.problem(t).Detail)
 	assert.Contains(t, h.logs.String(), `msg="authenticating request" component=api path=/api/v1/rooms`)
+}
+
+func TestSessionLookupForADisconnectedClientIsNotLogged(t *testing.T) {
+	h := newHarness(t, harnessOpts{noKodi: true})
+	c := h.admin()
+
+	base, err := url.Parse(h.server.URL)
+	require.NoError(t, err)
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	req := httptest.NewRequestWithContext(ctx, http.MethodGet, "/api/v1/events", http.NoBody)
+	for _, cookie := range c.http.Jar.Cookies(base) {
+		req.AddCookie(cookie)
+	}
+
+	rec := httptest.NewRecorder()
+	h.api.Handler().ServeHTTP(rec, req)
+
+	assert.Equal(t, 499, rec.Code)
+	assert.NotContains(t, h.logs.String(), "authenticating request")
 }

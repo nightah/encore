@@ -66,7 +66,7 @@ func (c *Catalog) syncLocked(ctx context.Context) error {
 
 	c.log.Debug("library synced", "items", len(upserted), "removed", len(removed), "took", c.opts.Now().Sub(start), "errors", len(errs))
 
-	return joinErrors(errs)
+	return c.outcome(errs, len(kinds))
 }
 
 // missing lists items of kind the catalog holds but fresh does not.
@@ -113,7 +113,9 @@ func (c *Catalog) deltaLocked(ctx context.Context) error {
 		errs     []error
 	)
 
-	for _, kind := range append(c.Kinds(), media.KindEpisode) {
+	kinds := append(c.Kinds(), media.KindEpisode)
+
+	for _, kind := range kinds {
 		c.mu.RLock()
 		full := c.needFull[kind]
 		c.mu.RUnlock()
@@ -167,7 +169,7 @@ func (c *Catalog) deltaLocked(ctx context.Context) error {
 
 	c.applyThen(upserted, removed, func() { c.lastDelta = c.opts.Now() })
 
-	return joinErrors(errs)
+	return c.outcome(errs, len(kinds))
 }
 
 // mergeEpisodes folds fresh episodes into the cache of shows already cached and advances the episode watermark.
@@ -328,6 +330,19 @@ func containing(items []media.Item, title string) []media.Item {
 	title = strings.ToLower(title)
 
 	return slices.DeleteFunc(items, func(it media.Item) bool { return !strings.Contains(strings.ToLower(it.Title), title) })
+}
+
+// outcome is the error of a pass over kinds kinds in which errs failed: an offlineError when all of them did because the backend is unreachable. It also records whether the backend was reached. Callers hold write.
+func (c *Catalog) outcome(errs []error, kinds int) error {
+	reached := func(err error) bool { return !errors.Is(err, media.ErrUnreachable) }
+	known := c.offline
+	c.offline = len(errs) > 0 && len(errs) == kinds && !slices.ContainsFunc(errs, reached)
+
+	if c.offline {
+		return offlineError{error: errs[0], known: known}
+	}
+
+	return joinErrors(errs)
 }
 
 // joinErrors joins errs on one line, "a; b", which reads better in a log line than errors.Join's newlines; errors.Is and errors.As still see each of them. The backend's errors already say which kind failed.
