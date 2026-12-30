@@ -10,6 +10,7 @@
     },
     "copied": "कॉपी हो गया",
     "copy": "JSON कॉपी करें",
+    "fixInLibrary": "",
     "intent": "इंटेंट",
     "kodiCalls": "Kodi कॉल",
     "loading": "अनुरोध लोड हो रहा है…",
@@ -71,6 +72,50 @@
     "retention": "आख़िरी 500 अनुरोध या 7 दिन रखे जाते हैं"
   },
   "newRequest": "{{device}} से नया अनुरोध{{heard}}",
+  "stats": {
+    "busiestHour": "",
+    "chart": {
+      "failed": "",
+      "period": "",
+      "requests": ""
+    },
+    "description": "",
+    "devices": {
+      "forgotten": "",
+      "title": "",
+      "unnamed": ""
+    },
+    "empty": {
+      "body": "",
+      "title": ""
+    },
+    "failed": "",
+    "hourOfDay": {
+      "hour": "",
+      "title": ""
+    },
+    "intents": "",
+    "link": "",
+    "loading": "",
+    "outcomes": "",
+    "overTime": "",
+    "range": {
+      "day": "",
+      "label": "",
+      "threeDays": "",
+      "week": ""
+    },
+    "requests": "",
+    "rooms": {
+      "none": "",
+      "title": ""
+    },
+    "share": "",
+    "success": "",
+    "title": "",
+    "titles": "",
+    "zone": ""
+  },
   "title": "अनुरोध लॉग",
   "unnamedDevice": "एक बिना नाम का Echo"
 }
