@@ -71,7 +71,7 @@ type Catalog struct {
 	hooks    map[int]ChangeFunc
 	nextHook int
 
-	// offline is whether the last pass found the backend unreachable; only Run's goroutine uses it.
+	// offline is whether the last pass found the backend unreachable; guarded by write.
 	offline bool
 }
 

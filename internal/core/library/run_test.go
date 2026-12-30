@@ -200,6 +200,47 @@ func TestRunWarnsOncePerOutage(t *testing.T) {
 	})
 }
 
+func TestRunWarnsAgainAfterARecoveryOutsideRun(t *testing.T) {
+	testCases := []struct {
+		name    string
+		recover func(*Catalog, context.Context) error
+	}{
+		{name: "ShouldWarnAgainAfterASync", recover: (*Catalog).Sync},
+		{name: "ShouldWarnAgainAfterADelta", recover: (*Catalog).Delta},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				b := seed()
+				setOffline := func(err error) {
+					b.failOn("RecentlyAdded", err)
+					b.mu.Lock()
+					b.fail[media.KindPlaylist] = err
+					b.mu.Unlock()
+				}
+
+				c, logs := newLoggedCatalog(b, Options{RefreshInterval: time.Minute})
+
+				startRun(t, c)
+				setOffline(media.ErrUnreachable)
+				time.Sleep(time.Minute)
+				synctest.Wait()
+				require.Equal(t, 1, strings.Count(logs.String(), "library backend unreachable"))
+
+				setOffline(nil)
+				require.NoError(t, tc.recover(c, t.Context()))
+
+				setOffline(media.ErrUnreachable)
+				time.Sleep(time.Minute)
+				synctest.Wait()
+
+				assert.Equal(t, 2, strings.Count(logs.String(), "library backend unreachable"))
+			})
+		})
+	}
+}
+
 func TestRunWarnsInFullWhenOnlySomeKindsAreUnreachable(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		b := seed()

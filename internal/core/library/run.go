@@ -161,21 +161,19 @@ func (c *Catalog) process(ctx context.Context, p *pending) {
 
 // report logs the outcome of a sync or delta if it failed. An unreachable backend is warned about once, until a later pass reaches it.
 func (c *Catalog) report(ctx context.Context, msg string, err error) {
-	if _, offline := errors.AsType[offlineError](err); offline {
-		if !c.offline {
-			c.warn(ctx, "library backend unreachable", err)
-		}
-
-		c.offline = true
-
+	if err == nil {
 		return
 	}
 
-	c.offline = false
+	if e, ok := errors.AsType[offlineError](err); ok {
+		if e.known {
+			return
+		}
 
-	if err != nil {
-		c.warn(ctx, msg, err)
+		msg = "library backend unreachable"
 	}
+
+	c.warn(ctx, msg, err)
 }
 
 // warn logs a failed sync step, unless ctx has ended: then Encore is stopping, and nothing is wrong with the library.
