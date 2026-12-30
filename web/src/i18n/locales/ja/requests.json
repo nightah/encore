@@ -10,6 +10,7 @@
     },
     "copied": "コピーしました",
     "copy": "JSON をコピー",
+    "fixInLibrary": "",
     "intent": "インテント",
     "kodiCalls": "Kodi の呼び出し",
     "loading": "リクエストを読み込み中…",
@@ -71,6 +72,50 @@
     "retention": "直近 500 件または 7 日分を保持"
   },
   "newRequest": "{{device}}から新しいリクエスト{{heard}}",
+  "stats": {
+    "busiestHour": "",
+    "chart": {
+      "failed": "",
+      "period": "",
+      "requests": ""
+    },
+    "description": "",
+    "devices": {
+      "forgotten": "",
+      "title": "",
+      "unnamed": ""
+    },
+    "empty": {
+      "body": "",
+      "title": ""
+    },
+    "failed": "",
+    "hourOfDay": {
+      "hour": "",
+      "title": ""
+    },
+    "intents": "",
+    "link": "",
+    "loading": "",
+    "outcomes": "",
+    "overTime": "",
+    "range": {
+      "day": "",
+      "label": "",
+      "threeDays": "",
+      "week": ""
+    },
+    "requests": "",
+    "rooms": {
+      "none": "",
+      "title": ""
+    },
+    "share": "",
+    "success": "",
+    "title": "",
+    "titles": "",
+    "zone": ""
+  },
   "title": "リクエストログ",
   "unnamedDevice": "名前のない Echo"
 }
