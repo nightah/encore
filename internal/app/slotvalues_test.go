@@ -258,6 +258,77 @@ func TestSlotValuesNameTheChannelsWhenTheSkillPlaysLiveTV(t *testing.T) {
 	})
 }
 
+// playLiveTV turns on live TV for a's skill.
+func playLiveTV(a *App) {
+	a.SetSettings(func(context.Context) (*config.Config, error) {
+		eff := *a.cfg
+		eff.Alexa.Content = []string{config.ContentMovies, config.ContentLiveTV}
+
+		return &eff, nil
+	})
+}
+
+func channelNamesIn(t *testing.T, a *App) []string {
+	t.Helper()
+
+	out, err := a.SlotValues(t.Context())
+	require.NoError(t, err)
+
+	var names []string
+	for _, v := range out["KODI_CHANNEL"] {
+		names = append(names, v.Value)
+	}
+
+	return names
+}
+
+func TestSlotValuesDontWaitForAnOfflineKodi(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		hang := func(json.RawMessage) (any, *fakekodi.Error) {
+			time.Sleep(time.Minute)
+
+			return nil, &fakekodi.Error{Code: fakekodi.CodeInvalidParams, Message: "Too late."}
+		}
+
+		lounge := newKodi(t, fakekodi.Options{PVR: &fakekodi.PVR{Channels: []fakekodi.Channel{{ChannelID: 1, Channel: "Gecko TV", ChannelNumber: 17}}}})
+		study, garage := newKodi(t, fakekodi.Options{}), newKodi(t, fakekodi.Options{})
+		study.Handle("PVR.GetProperties", hang)
+		garage.Handle("PVR.GetProperties", hang)
+
+		a, _ := runApp(t, t.TempDir(), fastTuning(), kodiConfig("Lounge", lounge, "none"), kodiConfig("Study", study, "none"), kodiConfig("Garage", garage, "none"))
+		playLiveTV(a)
+
+		start := time.Now()
+		assert.Equal(t, []string{"Gecko TV"}, channelNamesIn(t, a))
+		assert.LessOrEqual(t, time.Since(start), channelWait, "the first time, the instances are asked together")
+
+		for range 3 {
+			start = time.Now()
+			assert.Equal(t, []string{"Gecko TV"}, channelNamesIn(t, a))
+			assert.Zero(t, time.Since(start), "an instance that didn't answer isn't waited for again")
+
+			time.Sleep(channelRefresh)
+		}
+	})
+}
+
+func TestSlotValuesKeepAnOfflineKodisChannels(t *testing.T) {
+	inBubble(t, func(t *testing.T) {
+		pvr := &fakekodi.PVR{Channels: []fakekodi.Channel{{ChannelID: 1, Channel: "Gecko TV", ChannelNumber: 17}}}
+		lounge := newKodi(t, fakekodi.Options{PVR: pvr})
+		a, _ := runApp(t, t.TempDir(), fastTuning(), kodiConfig("Lounge", lounge, "none"))
+		playLiveTV(a)
+		require.Equal(t, []string{"Gecko TV"}, channelNamesIn(t, a))
+
+		lounge.Close()
+
+		for range 20 {
+			time.Sleep(channelRefresh)
+			require.Equal(t, []string{"Gecko TV"}, channelNamesIn(t, a), "switching Kodi off doesn't change the skill model")
+		}
+	})
+}
+
 func countFold(names []string, want string) int {
 	n := 0
 
