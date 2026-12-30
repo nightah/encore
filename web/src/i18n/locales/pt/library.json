@@ -86,6 +86,30 @@
     "episodes_one": "{{count, number}} episódio",
     "episodes_other": "{{count, number}} episódios"
   },
+  "unmatched": {
+    "addAlias": "",
+    "aliasFor": "",
+    "aliasLabel": "",
+    "body": "",
+    "cancel": "",
+    "dismiss": "",
+    "dismissLabel": "",
+    "more": "",
+    "noCandidates": "",
+    "nothing": "",
+    "noWords": "",
+    "reasons": {
+      "fallback": "",
+      "low_confidence": "",
+      "not_found": "",
+      "reprompts": ""
+    },
+    "save": "",
+    "title": "",
+    "viewRequest": "",
+    "seen_one": "",
+    "seen_other": ""
+  },
   "verdict": {
     "ask": "Perguntaria",
     "not_found": "Não encontrado",
