@@ -91,8 +91,10 @@ func (r RequestLog) Prune(ctx context.Context) error {
 func (r RequestLog) prune(ctx context.Context, tx *sql.Tx) error {
 	cutoff := toMillis(r.db.now().Add(-r.db.retention.MaxAge))
 
+	// A dismissal older than the retention cutoff hides nothing the log still holds.
 	_, err := tx.ExecContext(ctx, `DELETE FROM request_log WHERE ts < ?1
-		OR id <= (SELECT id FROM request_log ORDER BY id DESC LIMIT 1 OFFSET ?2)`, cutoff, r.db.retention.MaxEntries)
+		OR id <= (SELECT id FROM request_log ORDER BY id DESC LIMIT 1 OFFSET ?2);
+		DELETE FROM unmatched_dismissals WHERE dismissed_at < ?1`, cutoff, r.db.retention.MaxEntries)
 	if err != nil {
 		return fmt.Errorf("pruning request log: %w", err)
 	}

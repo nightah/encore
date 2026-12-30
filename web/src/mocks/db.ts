@@ -9,6 +9,7 @@ import {
   instances as sampleInstances,
   libraries as sampleLibraries,
   skins as sampleSkins,
+  unmatched as sampleUnmatched,
 } from "@mocks/data";
 import { olderRequests, sampleRequests } from "@mocks/requests";
 
@@ -361,5 +362,6 @@ export function createDb(scenario: Scenario = "configured", now = Date.now()): M
     setupToken: "K7QF-2M9X-PL4D",
     skill: skill(now, fresh),
     skins: fresh ? {} : sampleSkins(),
+    unmatched: fresh ? [] : sampleUnmatched(now),
   };
 }

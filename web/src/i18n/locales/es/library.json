@@ -90,5 +90,29 @@
     "ask": "Preguntaría",
     "not_found": "No encontrado",
     "play": "Reproduciría"
+  },
+  "unmatched": {
+    "addAlias": "Añadir como alias de…",
+    "aliasFor": "Usar «{{phrase}}» como alias de",
+    "aliasLabel": "Añadir como alias de… «{{phrase}}»",
+    "body": "Peticiones recientes que salieron mal, agrupadas por lo que oyó Alexa. Añade una frase como alias para que se reproduzca la próxima vez, o descártala hasta que vuelva a fallar.",
+    "cancel": "Cancelar",
+    "dismiss": "Descartar",
+    "dismissLabel": "Descartar «{{phrase}}»",
+    "more": "Mostrar más",
+    "noCandidates": "Nada de esta biblioteca se le parece, así que no hay ningún título al que asignarle el alias.",
+    "noWords": "Palabras que Alexa no envió",
+    "nothing": "Últimamente no ha fallado nada.",
+    "reasons": {
+      "fallback": "No entendido",
+      "low_confidence": "Poca confianza",
+      "not_found": "Sin coincidencias",
+      "reprompts": "Dejó de preguntar"
+    },
+    "save": "Guardar alias",
+    "seen_one": "{{count, number}} vez · {{when}}",
+    "seen_other": "{{count, number}} veces · {{when}}",
+    "title": "Frases que no coincidieron",
+    "viewRequest": "Ver petición"
   }
 }

@@ -14,6 +14,7 @@ import type {
   SkillInfo,
   SkinProfile,
   TitleAlias,
+  UnmatchedPhrase,
 } from "@api/generated/model";
 import { mockArtUrl } from "@mocks/art";
 
@@ -46,6 +47,8 @@ export interface MockDb {
   rejectedRequests: RejectedRequests[];
   /** The skin each instance's Kodi runs, by instance ID; null for a Kodi that can't be asked. */
   skins: Record<number, string | null>;
+  /** Phrases that didn't match, most recent first. */
+  unmatched: UnmatchedPhrase[];
   nextId: number;
   helloSent: boolean;
 }
@@ -344,5 +347,44 @@ export function devices(now: number): Device[] {
       request_count: 2,
       request_count_today: 2,
     }),
+  ];
+}
+
+/** Phrases that went wrong recently, as GET /requests/unmatched groups them. */
+export function unmatched(now: number): UnmatchedPhrase[] {
+  return [
+    {
+      count: 3,
+      heard: "Hot Fuzzy",
+      last_request_id: 9001,
+      last_seen: ago(12 * MIN, now),
+      library_id: 3,
+      locale: "en-AU",
+      phrase: "hot fuzzy",
+      reasons: ["not_found"],
+      target: "Lounge",
+    },
+    {
+      count: 2,
+      heard: "the office",
+      last_request_id: 9002,
+      last_seen: ago(2 * HOUR, now),
+      library_id: 3,
+      locale: "en-AU",
+      phrase: "the office",
+      reasons: ["fallback", "low_confidence", "reprompts"],
+      target: "Bedroom",
+    },
+    {
+      count: 1,
+      heard: "",
+      last_request_id: 9003,
+      last_seen: ago(26 * HOUR, now),
+      library_id: null,
+      locale: "",
+      phrase: "",
+      reasons: ["fallback"],
+      target: "",
+    },
   ];
 }

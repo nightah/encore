@@ -90,5 +90,30 @@
     "ask": "Perguntaria",
     "not_found": "Não encontrado",
     "play": "Reproduziria"
+  },
+  "unmatched": {
+    "addAlias": "Adicionar como alias de…",
+    "aliasFor": "Usar “{{phrase}}” como alias de",
+    "aliasLabel": "Adicionar como alias de… “{{phrase}}”",
+    "body": "Pedidos recentes que correram mal, agrupados pelo que a Alexa ouviu. Adicione uma frase como alias para que reproduza da próxima vez, ou dispense-a até voltar a correr mal.",
+    "cancel": "Cancelar",
+    "dismiss": "Dispensar",
+    "dismissLabel": "Dispensar “{{phrase}}”",
+    "more": "Mostrar mais",
+    "noCandidates": "Nada nesta biblioteca se aproxima, por isso não há título a que atribuir o alias.",
+    "noWords": "Palavras que a Alexa não enviou",
+    "nothing": "Nada correu mal ultimamente.",
+    "reasons": {
+      "fallback": "Não entendido",
+      "low_confidence": "Pouca confiança",
+      "not_found": "Sem correspondência",
+      "reprompts": "Desistiu de perguntar"
+    },
+    "save": "Guardar alias",
+    "seen_many": "{{count, number}} vezes · {{when}}",
+    "seen_one": "{{count, number}} vez · {{when}}",
+    "seen_other": "{{count, number}} vezes · {{when}}",
+    "title": "Frases sem correspondência",
+    "viewRequest": "Ver pedido"
   }
 }

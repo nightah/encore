@@ -234,6 +234,34 @@ type titleCount struct {
 	played bool
 }
 
+// UnmatchedQuery pages through the phrases that didn't match.
+type UnmatchedQuery struct {
+	// Limit caps the result; zero means 50.
+	Limit  int
+	Offset int
+	// Targets keeps only phrases aimed at these Kodi instance names, or at none; nil keeps every phrase.
+	Targets []string
+	// LibraryID is the library whose dismissals apply; 0 for the list of every library.
+	LibraryID int64
+}
+
+// UnmatchedPhrase is one phrase that went wrong, with how often and when it last did.
+type UnmatchedPhrase struct {
+	// Phrase is the normalised words, the group's key; empty when Alexa sent no words.
+	Phrase string
+	// Heard is the words as Alexa last heard them.
+	Heard    string
+	Count    int
+	LastSeen time.Time
+	// LastRequestID is the request log entry that last went wrong.
+	LastRequestID int64
+	// Target is the Kodi instance the last request was aimed at; empty for none.
+	Target string
+	Locale string
+	// Reasons are the Unmatched* constants seen in the group, sorted.
+	Reasons []string
+}
+
 // Room is a named place that Echo devices and spoken targets ("in the lounge") resolve to.
 type Room struct {
 	ID   int64

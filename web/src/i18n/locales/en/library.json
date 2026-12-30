@@ -86,6 +86,30 @@
     "songs": "songs",
     "synced": "synced {{when}}"
   },
+  "unmatched": {
+    "addAlias": "Add as alias for…",
+    "aliasFor": "Make “{{phrase}}” an alias for",
+    "aliasLabel": "Add as alias for… “{{phrase}}”",
+    "body": "Recent requests that went wrong, grouped by what Alexa heard. Add a phrase as an alias so it plays next time, or dismiss it until it goes wrong again.",
+    "cancel": "Cancel",
+    "dismiss": "Dismiss",
+    "dismissLabel": "Dismiss “{{phrase}}”",
+    "more": "Show more",
+    "noCandidates": "Nothing in this library comes close, so there's no title to alias it to.",
+    "nothing": "Nothing has gone wrong lately.",
+    "noWords": "Words Alexa didn't send",
+    "reasons": {
+      "fallback": "Not understood",
+      "low_confidence": "Low confidence",
+      "not_found": "No match",
+      "reprompts": "Gave up asking"
+    },
+    "save": "Save alias",
+    "seen_one": "{{count, number}} time · {{when}}",
+    "seen_other": "{{count, number}} times · {{when}}",
+    "title": "Phrases that didn't match",
+    "viewRequest": "View request"
+  },
   "verdict": {
     "ask": "Would ask",
     "not_found": "Not found",

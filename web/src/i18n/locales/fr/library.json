@@ -90,5 +90,30 @@
     "ask": "Demanderait",
     "not_found": "Introuvable",
     "play": "Lirait"
+  },
+  "unmatched": {
+    "addAlias": "Ajouter comme alias de…",
+    "aliasFor": "Faire de « {{phrase}} » un alias de",
+    "aliasLabel": "Ajouter comme alias de… « {{phrase}} »",
+    "body": "Les requêtes récentes qui ont échoué, regroupées selon ce qu'Alexa a entendu. Ajoutez une phrase comme alias pour qu'elle lance la lecture la prochaine fois, ou ignorez-la jusqu'à ce qu'elle échoue de nouveau.",
+    "cancel": "Annuler",
+    "dismiss": "Ignorer",
+    "dismissLabel": "Ignorer « {{phrase}} »",
+    "more": "Afficher plus",
+    "noCandidates": "Rien dans cette bibliothèque ne s'en approche, il n'y a donc aucun titre auquel l'associer.",
+    "noWords": "Mots qu'Alexa n'a pas transmis",
+    "nothing": "Rien n'a échoué ces derniers temps.",
+    "reasons": {
+      "fallback": "Non compris",
+      "low_confidence": "Peu sûr",
+      "not_found": "Aucune correspondance",
+      "reprompts": "A cessé de demander"
+    },
+    "save": "Enregistrer l'alias",
+    "seen_many": "{{count, number}} fois · {{when}}",
+    "seen_one": "{{count, number}} fois · {{when}}",
+    "seen_other": "{{count, number}} fois · {{when}}",
+    "title": "Phrases sans correspondance",
+    "viewRequest": "Voir la requête"
   }
 }

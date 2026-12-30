@@ -14,12 +14,13 @@ import { useReplayRequest, useRequest } from "@api/requests";
 import { Heard } from "@components/Heard";
 import { KindPill } from "@components/KindPill";
 import { requestSource } from "@components/requestLabels";
-import { Button } from "@components/ui/Button";
+import { Button, ButtonLink } from "@components/ui/Button";
 import { Label } from "@components/ui/Card";
 import { cn } from "@components/ui/cn";
 import { Meter, SegmentBar } from "@components/ui/Meter";
 import { ErrorState, Skeleton } from "@components/ui/States";
 import { explain, titleWithYear } from "@features/library/labels";
+import { isUnmatched } from "@features/requests/unmatched";
 import i18n from "@i18n/index";
 import { formatClock, formatDuration, formatScore } from "@lib/format";
 
@@ -232,6 +233,11 @@ export function RequestDetailPane({ id, inline = false }: { id: number; inline?:
           </h2>
         </div>
         <div className="flex flex-wrap gap-2">
+          {isUnmatched(detail) ? (
+            <ButtonLink to="/library" search={{ kodi: detail.target || undefined }}>
+              {t("detail.fixInLibrary")}
+            </ButtonLink>
+          ) : null}
           <Button onClick={() => replay.mutate(detail.id)} pending={replay.isPending}>
             {t("detail.replay")}
           </Button>

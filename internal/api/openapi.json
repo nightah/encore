@@ -781,6 +781,27 @@
         ],
         "type": "object"
       },
+      "DismissUnmatchedPhraseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "library_id": {
+            "description": "The library whose list the phrase is hidden from, as passed to the list; 0 for the list of every library",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "phrase": {
+            "description": "The group's phrase as listed; empty for requests Alexa sent no words for",
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "phrase",
+          "library_id"
+        ],
+        "type": "object"
+      },
       "EndpointCheck": {
         "additionalProperties": false,
         "properties": {
@@ -4013,6 +4034,97 @@
         ],
         "type": "object"
       },
+      "UnmatchedPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UnmatchedPhrase"
+            },
+            "type": "array"
+          },
+          "next_offset": {
+            "description": "Pass as offset= for the next page; null on the last page",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "next_offset"
+        ],
+        "type": "object"
+      },
+      "UnmatchedPhrase": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "description": "Times this phrase went wrong since it was last dismissed; the turns of one exchange count once",
+            "format": "int64",
+            "type": "integer"
+          },
+          "heard": {
+            "description": "The words as Alexa last heard them",
+            "type": "string"
+          },
+          "last_request_id": {
+            "description": "The request log entry that last went wrong",
+            "format": "int64",
+            "type": "integer"
+          },
+          "last_seen": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "library_id": {
+            "description": "The library of that Kodi instance, where an alias for the phrase belongs; null when there is none",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "locale": {
+            "type": "string"
+          },
+          "phrase": {
+            "description": "The normalised words, the group's key; empty when Alexa sent no words",
+            "type": "string"
+          },
+          "reasons": {
+            "description": "What went wrong: a title that matched nothing, one too close to call, an utterance Alexa couldn't map to an intent, or a question Alexa gave up on after asking again",
+            "items": {
+              "enum": [
+                "not_found",
+                "low_confidence",
+                "fallback",
+                "reprompts"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "target": {
+            "description": "The Kodi instance the last request was aimed at; empty for none",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phrase",
+          "heard",
+          "count",
+          "last_seen",
+          "last_request_id",
+          "target",
+          "library_id",
+          "locale",
+          "reasons"
+        ],
+        "type": "object"
+      },
       "UpdateDeviceRequest": {
         "additionalProperties": false,
         "properties": {
@@ -6167,6 +6279,120 @@
           }
         ],
         "summary": "Usage stats from the request log",
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/api/v1/requests/unmatched": {
+      "get": {
+        "description": "Recent requests that went wrong, grouped by the normalised phrase Alexa heard: titles that matched nothing, titles too close to call, utterances Alexa couldn't map to an intent, and questions Alexa gave up on after asking again. A fallback or an unanswered question takes its words from the same Echo's request just before it; one with none is grouped under an empty phrase. The simulator's requests are left out, and a dismissed phrase is hidden until it goes wrong again. Most recent first.",
+        "operationId": "listUnmatchedPhrases",
+        "parameters": [
+          {
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 20,
+              "format": "int64",
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Groups to skip, for the next page",
+            "explode": false,
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "description": "Groups to skip, for the next page",
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only phrases aimed at one of this library's Kodi instances, or at none; 0 for every phrase",
+            "explode": false,
+            "in": "query",
+            "name": "library_id",
+            "schema": {
+              "description": "Only phrases aimed at one of this library's Kodi instances, or at none; 0 for every phrase",
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnmatchedPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "List phrases that didn't match",
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/api/v1/requests/unmatched/dismiss": {
+      "post": {
+        "description": "Hides the phrase from one library's list, or from the list of every library, until a request goes wrong with it again.",
+        "operationId": "dismissUnmatchedPhrase",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DismissUnmatchedPhraseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Dismiss a phrase that didn't match",
         "tags": [
           "requests"
         ]

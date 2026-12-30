@@ -90,5 +90,30 @@
     "ask": "Chiederebbe",
     "not_found": "Non trovato",
     "play": "Riprodurrebbe"
+  },
+  "unmatched": {
+    "addAlias": "Aggiungi come alias di…",
+    "aliasFor": "Usa «{{phrase}}» come alias di",
+    "aliasLabel": "Aggiungi come alias di… «{{phrase}}»",
+    "body": "Le richieste recenti andate storte, raggruppate in base a ciò che ha sentito Alexa. Aggiungi una frase come alias perché la prossima volta venga riprodotta, oppure ignorala finché non va storta di nuovo.",
+    "cancel": "Annulla",
+    "dismiss": "Ignora",
+    "dismissLabel": "Ignora «{{phrase}}»",
+    "more": "Mostra altro",
+    "noCandidates": "Niente in questa libreria ci si avvicina, quindi non c'è un titolo a cui assegnare l'alias.",
+    "noWords": "Parole che Alexa non ha inviato",
+    "nothing": "Ultimamente non è andato storto niente.",
+    "reasons": {
+      "fallback": "Non capito",
+      "low_confidence": "Poco sicuro",
+      "not_found": "Nessuna corrispondenza",
+      "reprompts": "Ha smesso di chiedere"
+    },
+    "save": "Salva alias",
+    "seen_many": "{{count, number}} volte · {{when}}",
+    "seen_one": "{{count, number}} volta · {{when}}",
+    "seen_other": "{{count, number}} volte · {{when}}",
+    "title": "Frasi senza corrispondenza",
+    "viewRequest": "Vedi richiesta"
   }
 }

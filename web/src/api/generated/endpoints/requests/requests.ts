@@ -6,14 +6,44 @@
  * OpenAPI spec version: 1
  */
 import type {
+  DismissUnmatchedPhraseRequest,
   GetRequestStatsParams,
   ListRequestsParams,
+  ListUnmatchedPhrasesParams,
   Replay,
   RequestDetail,
   RequestPage,
   RequestStats,
+  UnmatchedPage,
 } from "@api/generated/model";
 import { orvalFetch } from "@api/orvalFetch.ts";
+
+const getHeaders = (
+  ...sources: (
+    | RequestInit["headers"]
+    | Record<string, string | number | boolean | bigint | readonly string[] | undefined>
+  )[]
+) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries =
+      source instanceof Headers
+        ? source.entries()
+        : Symbol.iterator in source
+          ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+          : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase()))
+        layer.push([name, typeof value === "object" ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit["headers"], Record<string, unknown>>;
+};
 
 export const getListRequestsUrl = (params?: ListRequestsParams) => {
   const normalizedParams = new URLSearchParams();
@@ -67,6 +97,56 @@ export const getRequestStats = async (
   return orvalFetch<RequestStats>(getGetRequestStatsUrl(params), {
     ...options,
     method: "GET",
+  });
+};
+
+export const getListUnmatchedPhrasesUrl = (params?: ListUnmatchedPhrasesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/requests/unmatched?${stringifiedParams}`
+    : `/api/v1/requests/unmatched`;
+};
+
+/**
+ * Recent requests that went wrong, grouped by the normalised phrase Alexa heard: titles that matched nothing, titles too close to call, utterances Alexa couldn't map to an intent, and questions Alexa gave up on after asking again. A fallback or an unanswered question takes its words from the same Echo's request just before it; one with none is grouped under an empty phrase. The simulator's requests are left out, and a dismissed phrase is hidden until it goes wrong again. Most recent first.
+ * @summary List phrases that didn't match
+ */
+export const listUnmatchedPhrases = async (
+  params?: ListUnmatchedPhrasesParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<UnmatchedPage> => {
+  return orvalFetch<UnmatchedPage>(getListUnmatchedPhrasesUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getDismissUnmatchedPhraseUrl = () => {
+  return `/api/v1/requests/unmatched/dismiss`;
+};
+
+/**
+ * Hides the phrase from one library's list, or from the list of every library, until a request goes wrong with it again.
+ * @summary Dismiss a phrase that didn't match
+ */
+export const dismissUnmatchedPhrase = async (
+  dismissUnmatchedPhraseRequest: DismissUnmatchedPhraseRequest,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<void> => {
+  return orvalFetch<void>(getDismissUnmatchedPhraseUrl(), {
+    ...options,
+    body: JSON.stringify(dismissUnmatchedPhraseRequest),
+    headers: getHeaders({ "Content-Type": "application/json" }, options?.headers),
+    method: "POST",
   });
 };
 

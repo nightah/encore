@@ -137,3 +137,6 @@ const (
 	sentenceStops = ".。।"
 	sentenceEnds  = ".!?…！？。।"
 )
+
+// fallbackNote is the request log note on an answer outside a question that Encore couldn't act on; the store lists it among the phrases that didn't match.
+const fallbackNote = "fallback"

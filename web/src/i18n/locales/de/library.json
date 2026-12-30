@@ -90,5 +90,29 @@
     "ask": "Würde nachfragen",
     "not_found": "Nicht gefunden",
     "play": "Würde abspielen"
+  },
+  "unmatched": {
+    "addAlias": "Als Alias hinzufügen für…",
+    "aliasFor": "„{{phrase}}“ als Alias für",
+    "aliasLabel": "Als Alias hinzufügen für… „{{phrase}}“",
+    "body": "Anfragen der letzten Zeit, die schiefgingen, gruppiert nach dem, was Alexa gehört hat. Füge eine Wendung als Alias hinzu, damit sie beim nächsten Mal abspielt, oder blende sie aus, bis sie wieder schiefgeht.",
+    "cancel": "Abbrechen",
+    "dismiss": "Ausblenden",
+    "dismissLabel": "„{{phrase}}“ ausblenden",
+    "more": "Mehr anzeigen",
+    "noCandidates": "Nichts in dieser Mediathek kommt nahe heran, daher gibt es keinen Titel für einen Alias.",
+    "noWords": "Wörter, die Alexa nicht mitgeschickt hat",
+    "nothing": "In letzter Zeit ist nichts schiefgegangen.",
+    "reasons": {
+      "fallback": "Nicht verstanden",
+      "low_confidence": "Unsicher",
+      "not_found": "Kein Treffer",
+      "reprompts": "Nachfragen aufgegeben"
+    },
+    "save": "Alias speichern",
+    "seen_one": "{{count, number}}-mal · {{when}}",
+    "seen_other": "{{count, number}}-mal · {{when}}",
+    "title": "Nicht erkannte Wendungen",
+    "viewRequest": "Anfrage ansehen"
   }
 }

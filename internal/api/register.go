@@ -13,6 +13,7 @@ func (a *API) register(api huma.API) {
 	a.registerRooms(api)
 	a.registerSkill(api)
 	a.registerRequestStats(api)
+	a.registerUnmatched(api)
 	a.registerRequests(api)
 	a.registerMatch(api)
 	a.registerSettings(api)

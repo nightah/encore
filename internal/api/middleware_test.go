@@ -213,6 +213,8 @@ func TestStoreFailuresAreInternalErrors(t *testing.T) {
 		{name: "ShouldFailListingRequests", method: http.MethodGet, path: "/api/v1/requests"},
 		{name: "ShouldFailGettingARequest", method: http.MethodGet, path: "/api/v1/requests/1"},
 		{name: "ShouldFailReplayingARequest", method: http.MethodPost, path: "/api/v1/requests/1/replay"},
+		{name: "ShouldFailListingUnmatchedPhrases", method: http.MethodGet, path: "/api/v1/requests/unmatched"},
+		{name: "ShouldFailDismissingAnUnmatchedPhrase", method: http.MethodPost, path: "/api/v1/requests/unmatched/dismiss", body: map[string]any{"phrase": "bluey", "library_id": 0}},
 		{name: "ShouldFailDeletingATitleAlias", method: http.MethodDelete, path: "/api/v1/aliases/1"},
 		{name: "ShouldFailExportingConfig", method: http.MethodGet, path: "/api/v1/config/export"},
 		{name: "ShouldFailImportingConfig", method: http.MethodPost, path: "/api/v1/config/import", body: []byte("storage:\n  backups:\n    keep: 3\n")},

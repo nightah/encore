@@ -1,10 +1,25 @@
-import { infiniteQueryOptions, skipToken, useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+import {
+  infiniteQueryOptions,
+  skipToken,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
-import { getRequest, getRequestStats, listRequests, replayRequest } from "@api/generated/endpoints/requests/requests";
-import type { RequestPage, RequestSummaryOutcome } from "@api/generated/model";
+import {
+  dismissUnmatchedPhrase,
+  getRequest,
+  getRequestStats,
+  listRequests,
+  listUnmatchedPhrases,
+  replayRequest,
+} from "@api/generated/endpoints/requests/requests";
+import type { RequestPage, RequestSummaryOutcome, UnmatchedPage } from "@api/generated/model";
 import { keys } from "@api/keys";
 
 const PAGE_SIZE = 50;
+const UNMATCHED_PAGE_SIZE = 20;
 
 /** The request log's filters, as kept in the URL and the query key. */
 export interface RequestFilters {
@@ -55,5 +70,25 @@ export function useRequestStats(days: number) {
   return useQuery({
     queryFn: ({ signal }) => getRequestStats({ days }, { signal }),
     queryKey: keys.requestStats(days),
+  });
+}
+
+/** Phrases that didn't match for one library's Kodi instances, a page at a time. */
+export function useUnmatched(libraryId: number) {
+  return useInfiniteQuery({
+    getNextPageParam: (last: UnmatchedPage) => last.next_offset ?? undefined,
+    initialPageParam: 0,
+    queryFn: ({ pageParam, signal }) =>
+      listUnmatchedPhrases({ library_id: libraryId, limit: UNMATCHED_PAGE_SIZE, offset: pageParam }, { signal }),
+    queryKey: keys.unmatched(libraryId),
+  });
+}
+
+/** Hides a phrase from one library's list until it goes wrong again. */
+export function useDismissUnmatched(libraryId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (phrase: string) => dismissUnmatchedPhrase({ library_id: libraryId, phrase }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.unmatchedAll }),
   });
 }

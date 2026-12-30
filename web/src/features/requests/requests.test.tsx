@@ -513,6 +513,22 @@ describe("Request log", () => {
     expect(screen.getByText("No candidates.")).toBeInTheDocument();
   });
 
+  it("opens a phrase that didn't match in its Kodi instance's library", async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp("/request-log?id=1001");
+
+    await user.click(await screen.findByRole("link", { name: "Fix in Library" }));
+
+    expect(await screen.findByRole("region", { name: "Phrases that didn't match" })).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ kodi: "Lounge" });
+  });
+
+  it("doesn't offer to fix a request that played", async () => {
+    renderApp("/request-log?id=1004");
+    expect(await screen.findByRole("button", { name: "Copy JSON" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Fix in Library" })).not.toBeInTheDocument();
+  });
+
   it("copies a request as JSON", async () => {
     const user = userEvent.setup();
     renderApp("/request-log?id=1002");
