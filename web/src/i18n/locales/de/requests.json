@@ -10,6 +10,7 @@
     },
     "copied": "Kopiert",
     "copy": "JSON kopieren",
+    "fixInLibrary": "",
     "intent": "Intent",
     "kodiCalls": "Kodi-Aufrufe",
     "loading": "Anfrage wird geladen…",
@@ -71,6 +72,50 @@
     "retention": "die letzten 500 Anfragen oder 7 Tage werden aufbewahrt"
   },
   "newRequest": "Neue Anfrage von {{device}}{{heard}}",
+  "stats": {
+    "busiestHour": "",
+    "chart": {
+      "failed": "",
+      "period": "",
+      "requests": ""
+    },
+    "description": "",
+    "devices": {
+      "forgotten": "",
+      "title": "",
+      "unnamed": ""
+    },
+    "empty": {
+      "body": "",
+      "title": ""
+    },
+    "failed": "",
+    "hourOfDay": {
+      "hour": "",
+      "title": ""
+    },
+    "intents": "",
+    "link": "",
+    "loading": "",
+    "outcomes": "",
+    "overTime": "",
+    "range": {
+      "day": "",
+      "label": "",
+      "threeDays": "",
+      "week": ""
+    },
+    "requests": "",
+    "rooms": {
+      "none": "",
+      "title": ""
+    },
+    "share": "",
+    "success": "",
+    "title": "",
+    "titles": "",
+    "zone": ""
+  },
   "title": "Anfrageprotokoll",
   "unnamedDevice": "einem unbenannten Echo"
 }
