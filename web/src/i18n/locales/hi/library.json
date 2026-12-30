@@ -86,6 +86,30 @@
     "episodes_one": "{{count, number}} एपिसोड",
     "episodes_other": "{{count, number}} एपिसोड"
   },
+  "unmatched": {
+    "addAlias": "",
+    "aliasFor": "",
+    "aliasLabel": "",
+    "body": "",
+    "cancel": "",
+    "dismiss": "",
+    "dismissLabel": "",
+    "more": "",
+    "noCandidates": "",
+    "nothing": "",
+    "noWords": "",
+    "reasons": {
+      "fallback": "",
+      "low_confidence": "",
+      "not_found": "",
+      "reprompts": ""
+    },
+    "save": "",
+    "title": "",
+    "viewRequest": "",
+    "seen_one": "",
+    "seen_other": ""
+  },
   "verdict": {
     "ask": "पूछेगा",
     "not_found": "नहीं मिला",
