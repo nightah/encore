@@ -12,8 +12,8 @@ require (
 require (
 	actionlint.kjanat.dev v1.17.1 // indirect
 	dario.cat/mergo v1.0.2 // indirect
-	github.com/air-verse/air v1.68.0 // indirect
-	github.com/andybalholm/brotli v1.2.7 // indirect
+	github.com/air-verse/air v1.69.0 // indirect
+	github.com/andybalholm/brotli v1.3.0 // indirect
 	github.com/apapsch/go-jsonmerge/v2 v2.0.0 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.10.0 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
