@@ -24,6 +24,7 @@ function request(over: Partial<RequestDetail>): RequestDetail {
     target: "",
     time: new Date(NOW - 60_000).toISOString(),
     timing: null,
+    unmatched_target: null,
     via: null,
     ...over,
   };

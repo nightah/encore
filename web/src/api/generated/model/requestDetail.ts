@@ -42,6 +42,8 @@ export interface RequestDetail {
   time: string;
   /** How long each phase took; null for requests logged before Encore recorded it */
   timing: Timing | null;
+  /** For a request that GET /requests/unmatched lists, the Kodi instance it was aimed at, or empty for none; a fallback or an unanswered question takes that of the question before it. Null for a request that didn't go wrong */
+  unmatched_target: string | null;
   /** The room or device the request named, from the Room slot or the end of a search; null when it named none, or for requests logged before Encore recorded it. A room without its own Kodi instance plays on the Echo's, so the target can differ from this room */
   via: Via | null;
 }

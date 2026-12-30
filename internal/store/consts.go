@@ -54,6 +54,9 @@ const fallbackNote = "fallback"
 // unmatchedAnswer marks such an answer inside unmatchedQuery, so it keeps its own words; it is listed as UnmatchedFallback.
 const unmatchedAnswer = "answer"
 
+// foldFunc is the SQL function that folds a phrase for grouping, since SQLite's lower() folds only ASCII.
+const foldFunc = "encore_fold"
+
 const requestLogColumns = `id, ts, request_id, device_id, locale, intent, slots, match_info, kodi_calls, timing, speech, outcome, duration_ms, simulated`
 
 // Spoken name kinds.
@@ -78,8 +81,8 @@ const (
 	StatsQuarter = 15 * time.Minute
 )
 
-// unmatchedQuery groups the requests that went wrong by the phrase that was heard. A fallback or a question Alexa gave up on carries no words of its own, so it takes them from the question the same device was asked shortly before it; requests that share a source count once. Rows at or before a phrase's dismissal in the listed library are left out, and SQLite fills the bare columns from the row holding MAX(ts).
-const unmatchedQuery = `
+// unmatchedSources finds the requests that went wrong and, as src, the request each takes its words and target from. A fallback or a question Alexa gave up on carries none of its own, so it takes them from the question the same device was asked shortly before it, unless that exchange has since ended: something else was answered, or the question was cancelled or its session closed. ?1 is unmatchedLookback in milliseconds.
+const unmatchedSources = `
 WITH flagged AS (
 	SELECT r.id, r.ts, r.device_id,
 		CASE
@@ -105,16 +108,31 @@ sourced AS (
 			WHERE p.device_id = f.device_id AND p.ts BETWEEN f.ts - ?1 AND f.ts AND p.id < f.id
 				AND coalesce(json_extract(p.match_info, '$.normalized'), '') <> ''
 				AND (p.outcome = 'asked' OR json_extract(p.match_info, '$.decision') = 'ask')
+				AND NOT EXISTS (
+					SELECT 1 FROM request_log e
+					WHERE e.device_id = p.device_id AND e.ts BETWEEN p.ts AND f.ts AND e.id > p.id AND e.id < f.id
+						AND e.intent <> 'AMAZON.FallbackIntent'
+						AND (e.outcome NOT IN ('', 'asked') OR (e.outcome = '' AND e.intent IN ('SessionEndedRequest', 'LaunchRequest', 'AMAZON.CancelIntent', 'AMAZON.StopIntent', 'AMAZON.NoIntent')))
+				)
 			ORDER BY p.ts DESC, p.id DESC LIMIT 1
 		) ELSE f.id END AS src
 	FROM flagged f
-),
+)`
+
+// unmatchedTargetQuery reads the Kodi instance a request that went wrong was aimed at.
+const unmatchedTargetQuery = unmatchedSources + `
+SELECT coalesce(json_extract(src.match_info, '$.target'), '')
+FROM sourced s LEFT JOIN request_log src ON src.id = s.src
+WHERE s.id = ?2`
+
+// unmatchedQuery groups the requests that went wrong by the phrase that was heard; requests that share a source count once. Rows at or before a phrase's dismissal in the listed library are left out, and SQLite fills the bare columns from the row holding MAX(ts).
+const unmatchedQuery = unmatchedSources + `,
 phrased AS (
 	SELECT s.id, s.ts, s.reason, coalesce(s.src, s.id) AS src,
 		coalesce(json_extract(src.match_info, '$.target'), '') AS target,
 		coalesce(src.locale, '') AS locale,
-		` + heardExpr + ` AS heard,
-		lower(trim(coalesce(nullif(json_extract(src.match_info, '$.normalized'), ''), ` + heardExpr + `, ''))) AS phrase
+		coalesce(nullif(json_extract(src.match_info, '$.query'), ''), ` + heardExpr + `) AS heard,
+		` + foldFunc + `(coalesce(nullif(json_extract(src.match_info, '$.normalized'), ''), ` + heardExpr + `, '')) AS phrase
 	FROM sourced s LEFT JOIN request_log src ON src.id = s.src
 ),
 kept AS (
@@ -129,8 +147,8 @@ GROUP BY phrase
 ORDER BY last_ts DESC, id DESC
 LIMIT ?3 OFFSET ?4`
 
-// heardExpr picks the words Alexa heard from a logged request's slots, preferring the slots that hold a title.
+// heardExpr picks the words Alexa heard from a logged request's slots, preferring the slots that hold a title to the artist or album that narrows it.
 const heardExpr = `coalesce(nullif(json_extract(src.slots, '$.Movie'), ''), nullif(json_extract(src.slots, '$.Show'), ''), nullif(json_extract(src.slots, '$.Query'), ''),
-	nullif(json_extract(src.slots, '$.Title'), ''), nullif(json_extract(src.slots, '$.Artist'), ''), nullif(json_extract(src.slots, '$.Album'), ''),
-	nullif(json_extract(src.slots, '$.Song'), ''), nullif(json_extract(src.slots, '$.Playlist'), ''),
-	nullif(json_extract(src.slots, '$.Channel'), ''), nullif(json_extract(src.slots, '$.MusicVideo'), ''), nullif(json_extract(src.slots, '$.Answer'), ''))`
+	nullif(json_extract(src.slots, '$.Title'), ''), nullif(json_extract(src.slots, '$.Song'), ''), nullif(json_extract(src.slots, '$.Album'), ''),
+	nullif(json_extract(src.slots, '$.MusicVideo'), ''), nullif(json_extract(src.slots, '$.Artist'), ''), nullif(json_extract(src.slots, '$.Playlist'), ''),
+	nullif(json_extract(src.slots, '$.Channel'), ''), nullif(json_extract(src.slots, '$.Answer'), ''))`

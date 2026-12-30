@@ -162,12 +162,15 @@ function AliasPicker({
 
   async function save(target: Candidate, kind: CreateAliasRequestKind) {
     try {
-      await createAlias.mutateAsync({
-        alias: label.toLowerCase(),
-        kind,
-        library_id: libraryId,
-        media_id: target.media_id,
-      });
+      // Saved already when only the dismissal failed: the server refuses the same alias twice.
+      if (createAlias.data?.media_id !== target.media_id || createAlias.data.kind !== kind) {
+        await createAlias.mutateAsync({
+          alias: label.toLowerCase(),
+          kind,
+          library_id: libraryId,
+          media_id: target.media_id,
+        });
+      }
       // The phrase plays now, so it leaves the list.
       await dismiss.mutateAsync(phrase);
       onDone();

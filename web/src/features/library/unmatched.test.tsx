@@ -140,14 +140,13 @@ describe("Phrases that didn't match", () => {
     await user.selectOptions(picker, "The Office (UK) (2001)");
     await user.click(within(section).getByRole("button", { name: "Save alias" }));
 
-    await waitFor(() =>
-      expect(log.find((r) => r.method === "POST" && r.path === "/aliases")?.body).toEqual({
-        alias: "the office",
-        kind: "tvshow",
-        library_id: 3,
-        media_id: 74,
-      }),
-    );
+    await waitFor(() => expect(within(section).queryByText("“the office”")).not.toBeInTheDocument());
+    expect(log.find((r) => r.method === "POST" && r.path === "/aliases")?.body).toEqual({
+      alias: "the office",
+      kind: "tvshow",
+      library_id: 3,
+      media_id: 74,
+    });
   });
 
   it("keeps the picker open when saving the alias fails", async () => {
@@ -163,6 +162,29 @@ describe("Phrases that didn't match", () => {
     expect((await screen.findAllByText("The database is locked.")).length).toBeGreaterThan(0);
     expect(within(section).getByRole("button", { name: "Save alias" })).toBeInTheDocument();
     expect(log.some((r) => r.path === "/requests/unmatched/dismiss")).toBe(false);
+  });
+
+  it("only dismisses again when the alias was saved but the dismissal failed", async () => {
+    const user = userEvent.setup();
+    const log = recordRequests();
+    server.use(
+      http.post(
+        "*/api/v1/requests/unmatched/dismiss",
+        () => HttpResponse.json({ detail: "The database is locked.", status: 500 }, { status: 500 }),
+        { once: true },
+      ),
+    );
+    renderApp("/library");
+    const section = await findSection();
+
+    await user.click(await within(section).findByRole("button", { name: "Add as alias for… “Hot Fuzzy”" }));
+    await user.click(await within(section).findByRole("button", { name: "Save alias" }));
+    expect((await screen.findAllByText("The database is locked.")).length).toBeGreaterThan(0);
+
+    await user.click(within(section).getByRole("button", { name: "Save alias" }));
+
+    await waitFor(() => expect(within(section).queryByText("“Hot Fuzzy”")).not.toBeInTheDocument());
+    expect(log.filter((r) => r.method === "POST" && r.path === "/aliases")).toHaveLength(1);
   });
 
   it("says when nothing in the library comes close, and closes on cancel", async () => {

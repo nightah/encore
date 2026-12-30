@@ -34,7 +34,7 @@ function cand(
 
 /** Six requests covering the typical outcomes, newest first. */
 export function sampleRequests(now: number): RequestDetail[] {
-  const list: Array<Omit<RequestDetail, "simulated">> = [
+  const list: Array<Omit<RequestDetail, "simulated" | "unmatched_target">> = [
     {
       device_id: 1,
       device_name: "Lounge Echo Show",
@@ -210,7 +210,11 @@ export function sampleRequests(now: number): RequestDetail[] {
       via: null,
     },
   ];
-  return list.map((r) => ({ ...r, simulated: false }));
+  return list.map((r) => ({
+    ...r,
+    simulated: false,
+    unmatched_target: r.match && r.match.decision !== "play" ? r.target : null,
+  }));
 }
 
 /** Older routine requests so the log has more than one page. */
@@ -264,6 +268,7 @@ export function olderRequests(now: number, count = 70): RequestDetail[] {
       target,
       time: ago(4 * HOUR + index * 47 * MIN, now),
       timing: { kodi_ms: 12, match_ms: 1, verify_ms: 3 },
+      unmatched_target: null,
       via: null,
     };
   });

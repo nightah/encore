@@ -115,7 +115,7 @@ func summariseMatch(res *match.Result, target string, via actions.Via, err error
 		return m
 	}
 
-	m.Normalized, m.Decision, m.Margin = res.Normalized, res.Decision.String(), res.Margin
+	m.Query, m.Normalized, m.Decision, m.Margin = res.Query, res.Normalized, res.Decision.String(), res.Margin
 
 	for _, c := range res.Candidates {
 		if len(m.Candidates) == maxLoggedCandidates {

@@ -20,7 +20,6 @@ import { cn } from "@components/ui/cn";
 import { Meter, SegmentBar } from "@components/ui/Meter";
 import { ErrorState, Skeleton } from "@components/ui/States";
 import { explain, titleWithYear } from "@features/library/labels";
-import { isUnmatched } from "@features/requests/unmatched";
 import i18n from "@i18n/index";
 import { formatClock, formatDuration, formatScore } from "@lib/format";
 
@@ -233,8 +232,8 @@ export function RequestDetailPane({ id, inline = false }: { id: number; inline?:
           </h2>
         </div>
         <div className="flex flex-wrap gap-2">
-          {isUnmatched(detail) ? (
-            <ButtonLink to="/library" search={{ kodi: detail.target || undefined }}>
+          {detail.unmatched_target !== null ? (
+            <ButtonLink to="/library" search={{ kodi: detail.unmatched_target || undefined }}>
               {t("detail.fixInLibrary")}
             </ButtonLink>
           ) : null}

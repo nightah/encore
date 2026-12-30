@@ -3,11 +3,23 @@ package store
 import (
 	"context"
 	"database/sql"
+	"database/sql/driver"
 	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
+
+	"golang.org/x/text/unicode/norm"
+	"modernc.org/sqlite"
 )
+
+func init() {
+	sqlite.MustRegisterDeterministicScalarFunction(foldFunc, 1, func(_ *sqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
+		s, _ := args[0].(string)
+
+		return strings.ToLower(norm.NFC.String(strings.TrimSpace(s))), nil
+	})
+}
 
 // Unmatched returns the phrases that went wrong recently, grouped by phrase, the most recent first. It returns one more group than q.Limit when there are more, so the caller can tell.
 func (r RequestLog) Unmatched(ctx context.Context, q UnmatchedQuery) ([]UnmatchedPhrase, error) {
@@ -27,6 +39,16 @@ func (r RequestLog) Unmatched(ctx context.Context, q UnmatchedQuery) ([]Unmatche
 	}
 
 	return out, nil
+}
+
+// UnmatchedTarget returns the Kodi instance that request id, one of those Unmatched groups, was aimed at, or empty for none. It returns ErrNotFound for a request that didn't go wrong.
+func (r RequestLog) UnmatchedTarget(ctx context.Context, id int64) (string, error) {
+	var target string
+	if err := r.db.read.QueryRowContext(ctx, unmatchedTargetQuery, unmatchedLookback.Milliseconds(), id).Scan(&target); err != nil {
+		return "", fmt.Errorf("finding the target of unmatched request %d: %w", id, mapErr(err))
+	}
+
+	return target, nil
 }
 
 func scanUnmatched(s scanner) (UnmatchedPhrase, error) {

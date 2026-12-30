@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -78,6 +79,13 @@ func TestUnmatchedGroupsWhatWentWrong(t *testing.T) {
 	assert.Equal(t, lastMatrix, got[2].LastRequestID)
 	assert.Equal(t, []string{UnmatchedNotFound}, got[2].Reasons)
 
+	target, err := repo.UnmatchedTarget(ctx, lastBluey)
+	require.NoError(t, err)
+	assert.Equal(t, "Bedroom", target, "the question's instance")
+
+	_, err = repo.UnmatchedTarget(ctx, sim.ID)
+	require.ErrorIs(t, err, ErrNotFound)
+
 	only, err := repo.Unmatched(ctx, UnmatchedQuery{Targets: []string{"Lounge"}})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"", "the matrx"}, phrases(only), "phrases aimed at no instance are kept")
@@ -101,6 +109,87 @@ func TestUnmatchedFallbackBorrowsOnlyFromAQuestion(t *testing.T) {
 	got, err := repo.Unmatched(t.Context(), UnmatchedQuery{})
 	require.NoError(t, err)
 	assert.Equal(t, []string{""}, phrases(got), "a title that played has nothing to do with the fallback after it")
+}
+
+func TestUnmatchedFallbackAfterAnEndedExchange(t *testing.T) {
+	question := logged("echo-1", "PlayMovieIntent", "asked", map[string]string{"Movie": "Dune"}, map[string]any{"target": "Lounge", "normalized": "dune", "decision": "ask"})
+	testCases := []struct {
+		name     string
+		have     *RequestLogEntry
+		expected []string
+	}{
+		{name: "ShouldNotBorrowOnceTheQuestionWasAnswered", have: logged("echo-1", "ChooseMatch", "played", map[string]string{"Which": "first"}, map[string]any{"target": "Lounge", "played": "Dune"}), expected: []string{"", "dune"}},
+		{name: "ShouldNotBorrowOnceTheSessionEnded", have: logged("echo-1", "SessionEndedRequest", "ok", nil, map[string]any{"note": "session ended: USER_INITIATED"}), expected: []string{"", "dune"}},
+		{name: "ShouldNotBorrowOnceTheQuestionWasCancelled", have: logged("echo-1", "AMAZON.CancelIntent", "", nil, nil), expected: []string{"", "dune"}},
+		{name: "ShouldBorrowAcrossAnotherFallback", have: logged("echo-1", "AMAZON.FallbackIntent", "", nil, nil), expected: []string{"dune"}},
+		{name: "ShouldBorrowWhenTheQuestionWasAskedAgain", have: logged("echo-1", "AMAZON.HelpIntent", "", nil, nil), expected: []string{"dune"}},
+		{name: "ShouldBorrowWhenAnotherEchoWasAskedSomething", have: logged("echo-2", "PlayMovieIntent", "played", map[string]string{"Movie": "Up"}, nil), expected: []string{"dune"}},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			db, clk := openTest(t, Options{})
+			repo := db.RequestLog()
+
+			asked := *question
+			insertAt(t, repo, clk, time.Second, &asked)
+			insertAt(t, repo, clk, 5*time.Second, tc.have)
+			insertAt(t, repo, clk, 5*time.Second, logged("echo-1", "AMAZON.FallbackIntent", "", nil, nil))
+
+			got, err := repo.Unmatched(t.Context(), UnmatchedQuery{})
+			require.NoError(t, err)
+			assert.Equal(t, tc.expected, phrases(got))
+		})
+	}
+}
+
+func TestUnmatchedGroupsAccentedCaseVariants(t *testing.T) {
+	db, clk := openTest(t, Options{})
+	repo := db.RequestLog()
+
+	for _, answer := range []string{"Écho", "écho", "e\u0301cho"} {
+		insertAt(t, repo, clk, time.Second, logged("echo-1", "ChooseMatch", "ok", map[string]string{"Answer": answer}, map[string]any{"note": "fallback"}))
+	}
+
+	got, err := repo.Unmatched(t.Context(), UnmatchedQuery{})
+	require.NoError(t, err)
+	require.Equal(t, []string{"écho"}, phrases(got))
+	assert.Equal(t, 3, got[0].Count)
+
+	clk.Advance(time.Second)
+	require.NoError(t, repo.DismissUnmatched(t.Context(), got[0].Phrase, 0))
+
+	got, err = repo.Unmatched(t.Context(), UnmatchedQuery{})
+	require.NoError(t, err)
+	assert.Empty(t, got, "one dismissal hides every spelling")
+}
+
+func TestUnmatchedHeardIsTheTitleAskedFor(t *testing.T) {
+	testCases := []struct {
+		name     string
+		slots    map[string]string
+		match    map[string]any
+		expected string
+	}{
+		{name: "ShouldPreferASongToItsArtistAndAlbum", slots: map[string]string{"Song": "Yesterday", "Artist": "Queen", "Album": "Help"}, expected: "Yesterday"},
+		{name: "ShouldPreferAnAlbumToItsArtist", slots: map[string]string{"Album": "Abbey Road", "Artist": "Queen"}, expected: "Abbey Road"},
+		{name: "ShouldPreferAMusicVideoToItsArtist", slots: map[string]string{"MusicVideo": "Thriller", "Artist": "Queen"}, expected: "Thriller"},
+		{name: "ShouldLeaveOutARoomTheSearchDid", slots: map[string]string{"Query": "Fuzz in the bedroom"}, match: map[string]any{"query": "Fuzz", "normalized": "fuzz", "decision": "not_found"}, expected: "Fuzz"},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			db, clk := openTest(t, Options{})
+			repo := db.RequestLog()
+			insertAt(t, repo, clk, time.Second, logged("echo-1", "PlayMedia", "not_found", tc.slots, tc.match))
+
+			got, err := repo.Unmatched(t.Context(), UnmatchedQuery{})
+			require.NoError(t, err)
+			require.Len(t, got, 1)
+			assert.Equal(t, tc.expected, got[0].Heard)
+			assert.Equal(t, strings.ToLower(tc.expected), got[0].Phrase)
+		})
+	}
 }
 
 func TestUnmatchedAnswerOutsideAQuestionIsAFallback(t *testing.T) {
@@ -193,6 +282,9 @@ func TestUnmatchedFailures(t *testing.T) {
 
 	err = db.RequestLog().DismissUnmatched(ctx, "dune", 0)
 	require.ErrorContains(t, err, "dismissing unmatched phrase")
+
+	_, err = db.RequestLog().UnmatchedTarget(ctx, 1)
+	require.ErrorContains(t, err, "finding the target of unmatched request 1")
 
 	require.NoError(t, db.Close())
 

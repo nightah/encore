@@ -655,7 +655,7 @@ func describeOutcome(o actions.Outcome) string {
 		return "played"
 	case len(o.Pending) > 0 || o.Followup != nil:
 		return "asked"
-	case o.Say.ID == "match.not_found":
+	case o.Say.ID == "match.not_found", o.Say.ID == "music.not_found_by", o.Say.ID == "music.not_found_on":
 		return "not_found"
 	default:
 		return "ok"

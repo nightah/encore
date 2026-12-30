@@ -616,6 +616,8 @@ type RequestDetail struct {
 	Timing    Nullable[Timing]  `json:"timing" doc:"How long each phase took; null for requests logged before Encore recorded it"`
 	Speech    string            `json:"speech"`
 	Note      string            `json:"note" doc:"Why the action did what it did, when it chose, e.g. why a skin search fell back to Global Search; empty otherwise"`
+
+	UnmatchedTarget Nullable[string] `json:"unmatched_target" doc:"For a request that GET /requests/unmatched lists, the Kodi instance it was aimed at, or empty for none; a fallback or an unanswered question takes that of the question before it. Null for a request that didn't go wrong"`
 }
 
 // Via is a room name said in a request ("on the TV"): the name that matched, whether it names the room or a device in it, and the room. Spoken equals Room when the room's own name was said.

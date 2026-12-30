@@ -84,6 +84,32 @@ func TestUnmatchedPhrases(t *testing.T) {
 	c.json(http.MethodGet, "/api/v1/requests/unmatched?library_id=8", nil, http.StatusOK, &page)
 	assert.Empty(t, page.Items)
 
+	fallback := store.RequestLogEntry{DeviceID: "amzn1.ask.device.BED", Intent: "AMAZON.FallbackIntent"}
+	require.NoError(t, h.app.DB().RequestLog().Insert(ctx, &fallback))
+
+	wordless := store.RequestLogEntry{DeviceID: "amzn1.ask.device.DEN", Intent: "AMAZON.FallbackIntent"}
+	require.NoError(t, h.app.DB().RequestLog().Insert(ctx, &wordless))
+
+	testCases := []struct {
+		name     string
+		have     int64
+		expected Nullable[string]
+	}{
+		{name: "ShouldNameTheInstanceOfAMiss", have: entries[0].ID, expected: Some("Den")},
+		{name: "ShouldTakeTheInstanceOfTheQuestionBeforeAFallback", have: fallback.ID, expected: Some("Bedroom")},
+		{name: "ShouldNameNoInstanceForAFallbackWithoutAQuestion", have: wordless.ID, expected: Some("")},
+		{name: "ShouldBeNullForARequestThatPlayed", have: entries[3].ID},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			var got RequestDetail
+
+			c.json(http.MethodGet, "/api/v1/requests/"+strconv.FormatInt(tc.have, 10), nil, http.StatusOK, &got)
+			assert.Equal(t, tc.expected, got.UnmatchedTarget)
+		})
+	}
+
 	// The request log's own routes still take an ID.
 	var detail RequestDetail
 

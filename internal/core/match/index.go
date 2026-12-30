@@ -182,7 +182,7 @@ func (ix *Index) Search(ctx context.Context, q Query) (Result, error) {
 	toks, spelled, article := ix.lang.normalizeArticle(q.Text, false)
 	qf := ix.lang.newForm(toks, spelled)
 	qf.article = article
-	res := Result{Normalized: qf.norm, AskScore: ix.cfg.AskScore}
+	res := Result{Query: q.Text, Normalized: qf.norm, AskScore: ix.cfg.AskScore}
 
 	if len(qf.toks) == 0 {
 		return res, nil

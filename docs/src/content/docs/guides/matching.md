@@ -47,7 +47,7 @@ The **Library** page lists recent requests that went wrong, grouped by the phras
 | Reason | Meaning |
 | --- | --- |
 | No match | Nothing in the library matched well enough. |
-| Low confidence | Two or more titles were too close to call, so Encore asked which one you meant. |
+| Low confidence | Encore wasn't sure enough to play anything, so it asked: a single title that might be the one, or two or more too close to call. |
 | Not understood | Alexa couldn't map what was said to any of the skill's commands (Amazon's fallback intent), or heard an answer when Encore hadn't asked a question. |
 | Gave up asking | Encore asked a question, Alexa didn't understand the answer, asked again, then ended the session (`EXCEEDED_MAX_REPROMPTS`). |
 
