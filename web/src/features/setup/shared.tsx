@@ -7,9 +7,6 @@ import { Button } from "@components/ui/Button";
 import { Dot } from "@components/ui/Card";
 import { ErrorState, LoadingBlock } from "@components/ui/States";
 
-/** The wizard's steps in order; each names its title and subtitle under steps.* in the setup namespace. */
-export const STEPS = ["admin", "address", "kodi", "amazon", "deploy", "hello"] as const;
-
 export interface StepNav {
   /** Go to the next step, marking this one done. */
   done: () => void;

@@ -5,11 +5,12 @@ import { type ErrorComponentProps, Link, Outlet, createRootRouteWithContext } fr
 import { useTranslation } from "react-i18next";
 
 import { useAuthState } from "@api/auth";
-import { ApiError, errorMessage } from "@api/client";
+import { errorMessage } from "@api/client";
 import { useEventStream } from "@api/events";
 import { Button } from "@components/ui/Button";
 import { pageLocation } from "@lib/pageLocation";
 import { reportError } from "@lib/reportError";
+import { isServerUnreachable } from "@lib/serverUnreachable";
 import { isStaleModuleError, reloadForStaleModule } from "@lib/staleReload";
 
 export interface RouterContext {
@@ -50,13 +51,6 @@ function NotFound() {
       </p>
     </div>
   );
-}
-
-/** Whether an error means the server didn't answer (or answered with a server error), as opposed to the page itself failing. */
-export function isServerUnreachable(error: unknown): boolean {
-  if (error instanceof ApiError) return error.status === 0 || error.status >= 500;
-  // fetch rejects with a TypeError when the server can't be reached at all.
-  return error instanceof TypeError && /fetch|network/i.test(error.message);
 }
 
 function RootError({ error, reset }: ErrorComponentProps) {

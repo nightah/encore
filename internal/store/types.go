@@ -193,6 +193,47 @@ type RequestLogQuery struct {
 	BeforeID int64
 }
 
+// RequestStatsQuery picks the requests Stats counts.
+type RequestStatsQuery struct {
+	// From and To bound the requests counted, From included and To not.
+	From, To time.Time
+	// Top caps the intents and titles returned; zero means DefaultStatsTop.
+	Top int
+	// TitleSlots are the slots naming what was asked for, in order of preference; a request's title is the first one set.
+	TitleSlots []string
+	// UnlinkedError is the logged error that marks a failure as an unlinked Echo's; empty counts none as unlinked.
+	UnlinkedError string
+}
+
+// RequestStats are the request counts for the usage stats, each list sorted by count, most first, except Quarters, which is in time order.
+type RequestStats struct {
+	// Quarters counts requests per StatsQuarter, by Start; quarters with no requests are left out.
+	Quarters []StatCount
+	// Intents counts requests per intent, the top ones only.
+	Intents []StatCount
+	// Devices counts requests per Alexa device ID.
+	Devices []StatCount
+	// Outcomes counts requests per outcome: ok, played, asked, not_found, unlinked or error.
+	Outcomes []StatCount
+	// Titles counts requests per title, the top ones only.
+	Titles []StatCount
+}
+
+// StatCount is one group's request count.
+type StatCount struct {
+	// Key names the group; Start is set instead for a quarter hour.
+	Key   string
+	Start time.Time
+	Total int
+	// Failed counts the requests that ended in an error.
+	Failed int
+}
+
+type titleCount struct {
+	StatCount
+	played bool
+}
+
 // Room is a named place that Echo devices and spoken targets ("in the lounge") resolve to.
 type Room struct {
 	ID   int64

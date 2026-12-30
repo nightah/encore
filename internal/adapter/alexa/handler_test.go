@@ -282,6 +282,9 @@ func TestQuestionAndAnswerRoundTrip(t *testing.T) {
 	assert.Equal(t, "asked", rec.entries[0].Outcome)
 	assert.Equal(t, "played", rec.entries[1].Outcome)
 	assert.Equal(t, "Lounge", rec.entries[1].Target)
+	assert.Nil(t, rec.entries[1].Match, "the answer's play has no match")
+	assert.Equal(t, "Hot Fuzz", rec.entries[1].Played, "so the log keeps what it played")
+	assert.Empty(t, rec.entries[0].Played)
 }
 
 func TestRecorderCapturesMatch(t *testing.T) {

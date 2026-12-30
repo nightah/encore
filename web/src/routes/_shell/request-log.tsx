@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ChartColumn } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
@@ -9,10 +10,10 @@ import { useEventStream, useServerEvent } from "@api/events";
 import { RequestSummaryOutcome } from "@api/generated/model";
 import { useRequests } from "@api/requests";
 import { useInvocationName } from "@api/skill";
-import { heardSuffix } from "@components/Heard";
 import { Page } from "@components/Page";
+import { heardSuffix } from "@components/requestLabels";
 import { OUTCOME_OPTIONS } from "@components/status";
-import { Button } from "@components/ui/Button";
+import { Button, ButtonLink } from "@components/ui/Button";
 import { cn } from "@components/ui/cn";
 import { Input, Select } from "@components/ui/Field";
 import { EmptyState, ErrorState, LoadingBlock } from "@components/ui/States";
@@ -95,7 +96,16 @@ function RequestLogPage() {
       : undefined;
 
   return (
-    <Page title={t("title")} description={<LiveIndicator />}>
+    <Page
+      title={t("title")}
+      description={<LiveIndicator />}
+      actions={
+        <ButtonLink to="/request-log/stats">
+          <ChartColumn aria-hidden="true" className="size-4" />
+          {t("stats.link")}
+        </ButtonLink>
+      }
+    >
       <search aria-label={t("filters.label")}>
         <form onSubmit={(event) => event.preventDefault()} className="flex flex-wrap gap-2.5">
           <label htmlFor="rq-q" className="sr-only">

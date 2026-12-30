@@ -71,6 +71,50 @@
     "retention": "يُحتفظ بآخر 500 طلب أو 7 أيام"
   },
   "newRequest": "طلب جديد من {{device}}{{heard}}",
+  "stats": {
+    "busiestHour": "أكثر ساعة استخدامًا",
+    "chart": {
+      "failed": "فشلت",
+      "period": "الفترة",
+      "requests": "الطلبات"
+    },
+    "description": "محسوبة من سجل الطلبات. لا تُحتسب طلبات محاكي Amazon أثناء النشر.",
+    "devices": {
+      "forgotten": "أجهزة Echo المنسية",
+      "title": "أجهزة Echo",
+      "unnamed": "جهاز Echo بلا اسم"
+    },
+    "empty": {
+      "body": "لم يُطلب شيء في هذه الفترة. تظهر الطلبات هنا عندما تتحدث أجهزة Echo إلى Encore.",
+      "title": "لا توجد طلبات بعد"
+    },
+    "failed": "فشلت",
+    "hourOfDay": {
+      "hour": "الساعة",
+      "title": "حسب ساعة اليوم"
+    },
+    "intents": "أكثر النوايا استخدامًا",
+    "link": "إحصاءات الاستخدام",
+    "loading": "جارٍ عدّ الطلبات…",
+    "outcomes": "النتائج",
+    "overTime": "الطلبات عبر الزمن",
+    "range": {
+      "day": "24 ساعة",
+      "label": "الفترة",
+      "threeDays": "3 أيام",
+      "week": "7 أيام"
+    },
+    "requests": "الطلبات",
+    "rooms": {
+      "none": "بلا غرفة",
+      "title": "الغرف"
+    },
+    "share": "{{value}} من {{total}}",
+    "success": "نسبة النجاح",
+    "title": "إحصاءات الاستخدام",
+    "titles": "أكثر العناوين طلبًا",
+    "zone": "الأيام والساعات بتوقيت {{timezone}}."
+  },
   "title": "سجل الطلبات",
   "unnamedDevice": "جهاز Echo بلا اسم"
 }

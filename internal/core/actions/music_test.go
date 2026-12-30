@@ -285,7 +285,9 @@ func TestPlaylist(t *testing.T) {
 	target, backend, _ := newTarget()
 	svc := newService()
 
-	assert.Equal(t, "playlist.playing", svc.Playlist(t.Context(), target, "road trip", false, nil).Say.ID)
+	o := svc.Playlist(t.Context(), target, "road trip", false, nil)
+	assert.Equal(t, "playlist.playing", o.Say.ID)
+	assert.Equal(t, &media.Item{Kind: media.KindPlaylist, ID: 70, Title: "Road Trip"}, o.Played)
 	assert.Equal(t, "playlist.shuffling", svc.Playlist(t.Context(), target, "road trip", true, nil).Say.ID)
 	assert.Equal(t, []string{"Play playlist/70", "Play playlist/70 shuffle limit 100"}, backend.Calls())
 

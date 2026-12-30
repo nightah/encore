@@ -54,6 +54,8 @@ type LogEntry struct {
 	// Via is the room or device the request named, if it named one.
 	Via   actions.Via
 	Match *match.Result
+	// Played is the title of what started playing, as a play a question's answer chose, or of a whole show, artist or playlist, has no Match.
+	Played string
 	// Note explains a choice the action made, e.g. why a skin search fell back to Global Search.
 	Note    string
 	Speech  string

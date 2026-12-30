@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { spokenElsewhere } from "@features/setup/steps/DeployStep";
+import { spokenElsewhere } from "@features/setup/invocation";
 
 const invocations = [
   { encore: "انكور", kodi: "كودي", locale: "ar-SA" },

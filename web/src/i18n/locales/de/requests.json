@@ -71,6 +71,50 @@
     "retention": "die letzten 500 Anfragen oder 7 Tage werden aufbewahrt"
   },
   "newRequest": "Neue Anfrage von {{device}}{{heard}}",
+  "stats": {
+    "busiestHour": "Stärkste Stunde",
+    "chart": {
+      "failed": "Fehlgeschlagen",
+      "period": "Zeitraum",
+      "requests": "Anfragen"
+    },
+    "description": "Aus dem Anfrageprotokoll gezählt. Anfragen von Amazons Simulator während einer Bereitstellung zählen nicht mit.",
+    "devices": {
+      "forgotten": "Vergessene Echos",
+      "title": "Echo-Geräte",
+      "unnamed": "Unbenannter Echo"
+    },
+    "empty": {
+      "body": "In diesem Zeitraum wurde nichts gefragt. Anfragen erscheinen hier, sobald Echos mit Encore sprechen.",
+      "title": "Noch keine Anfragen"
+    },
+    "failed": "Fehlgeschlagen",
+    "hourOfDay": {
+      "hour": "Stunde",
+      "title": "Nach Tageszeit"
+    },
+    "intents": "Meistgenutzte Intents",
+    "link": "Nutzungsstatistik",
+    "loading": "Anfragen werden gezählt…",
+    "outcomes": "Ergebnisse",
+    "overTime": "Anfragen im Zeitverlauf",
+    "range": {
+      "day": "24 Stunden",
+      "label": "Zeitraum",
+      "threeDays": "3 Tage",
+      "week": "7 Tage"
+    },
+    "requests": "Anfragen",
+    "rooms": {
+      "none": "Kein Raum",
+      "title": "Räume"
+    },
+    "share": "{{value}} von {{total}}",
+    "success": "Erfolgsquote",
+    "title": "Nutzungsstatistik",
+    "titles": "Meistgewünschte Titel",
+    "zone": "Tage und Stunden in der Zeitzone {{timezone}}."
+  },
   "title": "Anfrageprotokoll",
   "unnamedDevice": "einem unbenannten Echo"
 }

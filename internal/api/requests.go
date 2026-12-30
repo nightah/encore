@@ -289,14 +289,7 @@ func (a *API) requestsToday(ctx context.Context) ([]store.RequestLogEntry, error
 }
 
 func (a *API) todayStart(ctx context.Context) time.Time {
-	loc := time.Local
-
-	if l, err := a.localeSettings(ctx); err == nil && l.Timezone != "" {
-		if z, err := time.LoadLocation(l.Timezone); err == nil {
-			loc = z
-		}
-	}
-
+	loc := a.location(ctx)
 	now := a.now().In(loc)
 
 	return time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, loc)

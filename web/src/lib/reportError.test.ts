@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { ApiError, getCsrfToken, setCsrfToken } from "@api/client";
 import { installErrorReporting, reportError, resetErrorReports } from "@lib/reportError";
+import { isServerUnreachable } from "@lib/serverUnreachable";
 import { clientErrors, getDb } from "@mocks/handlers";
-import { isServerUnreachable } from "@routes/__root";
 import { server } from "@test/server";
 import { recordRequests } from "@test/utils";
 

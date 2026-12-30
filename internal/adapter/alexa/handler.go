@@ -54,6 +54,10 @@ func (h *Handler) ServeBody(w http.ResponseWriter, r *http.Request, body []byte)
 	if outcome != nil {
 		entry.Match, entry.Err, entry.Note = outcome.Match, outcome.Err, outcome.Note
 		entry.Outcome = describeOutcome(*outcome)
+
+		if p := outcome.Played; p != nil {
+			entry.Played = cmp.Or(p.ShowTitle, p.Title)
+		}
 	} else {
 		// Session ends and launches have no action outcome; they were handled fine.
 		entry.Outcome = "ok"

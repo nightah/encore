@@ -127,6 +127,11 @@ func TestRecorderRow(t *testing.T) {
 		assert.JSONEq(t, `{"note":"skin search: opened skin.arctic.fuse.3's search"}`, string(row.Match), "even without a target")
 	})
 
+	t.Run("ShouldLogWhatAQuestionsAnswerPlayedWithoutAMatch", func(t *testing.T) {
+		row := toRow(alexa.LogEntry{Intent: "AMAZON.YesIntent", Played: "Hot Fuzz", Outcome: "played"})
+		assert.JSONEq(t, `{"played":"Hot Fuzz"}`, string(row.Match))
+	})
+
 	t.Run("ShouldLeaveKodiNothingWhenMatchingTookLongerThanTheRequest", func(t *testing.T) {
 		row := toRow(alexa.LogEntry{Duration: 10 * time.Millisecond, MatchTime: 20 * time.Millisecond, KodiCalls: []media.Call{{Method: "Player.Open", Duration: 5 * time.Millisecond}}})
 		assert.JSONEq(t, `{"verify_ms":0,"match_ms":20,"kodi_ms":0}`, string(row.Timing))

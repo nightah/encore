@@ -71,6 +71,50 @@
     "retention": "se guardan las últimas 500 solicitudes o 7 días"
   },
   "newRequest": "Nueva solicitud de {{device}}{{heard}}",
+  "stats": {
+    "busiestHour": "Hora con más uso",
+    "chart": {
+      "failed": "Fallidas",
+      "period": "Periodo",
+      "requests": "Solicitudes"
+    },
+    "description": "Contado a partir del registro de solicitudes. No se cuentan las solicitudes del simulador de Amazon durante una implementación.",
+    "devices": {
+      "forgotten": "Echos olvidados",
+      "title": "Dispositivos Echo",
+      "unnamed": "Echo sin nombre"
+    },
+    "empty": {
+      "body": "No se pidió nada en este periodo. Las solicitudes aparecen aquí cuando los Echo hablan con Encore.",
+      "title": "Aún no hay solicitudes"
+    },
+    "failed": "Fallidas",
+    "hourOfDay": {
+      "hour": "Hora",
+      "title": "Por hora del día"
+    },
+    "intents": "Intents más usados",
+    "link": "Estadísticas de uso",
+    "loading": "Contando solicitudes…",
+    "outcomes": "Resultados",
+    "overTime": "Solicitudes a lo largo del tiempo",
+    "range": {
+      "day": "24 horas",
+      "label": "Periodo",
+      "threeDays": "3 días",
+      "week": "7 días"
+    },
+    "requests": "Solicitudes",
+    "rooms": {
+      "none": "Sin habitación",
+      "title": "Habitaciones"
+    },
+    "share": "{{value}} de {{total}}",
+    "success": "Tasa de éxito",
+    "title": "Estadísticas de uso",
+    "titles": "Títulos más pedidos",
+    "zone": "Días y horas en la zona horaria {{timezone}}."
+  },
   "title": "Registro de solicitudes",
   "unnamedDevice": "un Echo sin nombre"
 }

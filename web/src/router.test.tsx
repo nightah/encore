@@ -6,8 +6,9 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ApiError } from "@api/client";
 import { ToastProvider } from "@components/ui/Toast";
+import { readCspNonce } from "@lib/cspNonce";
 import { getDb } from "@mocks/handlers";
-import { App, readCspNonce } from "@src/App";
+import { App } from "@src/App";
 import { basePath } from "@src/basePath";
 import { type MutationMeta, createAppRouter, createQueryClient } from "@src/router";
 

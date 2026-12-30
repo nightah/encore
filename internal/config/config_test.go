@@ -331,7 +331,9 @@ func TestReservedBasePathsCoverRoutes(t *testing.T) {
 		require.NoError(t, err)
 
 		for _, e := range entries {
-			name := strings.TrimSuffix(e.Name(), ".tsx")
+			// A flat route file names its first URL segment before the first dot; a trailing _ only opts out of the parent's layout, as request-log_.stats does.
+			name, _, _ := strings.Cut(strings.TrimSuffix(e.Name(), ".tsx"), ".")
+			name = strings.TrimSuffix(name, "_")
 			if !e.IsDir() && !strings.HasPrefix(name, "_") && name != "index" {
 				want = append(want, name)
 			}

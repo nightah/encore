@@ -4,12 +4,13 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { SignedInAs, useAccount } from "@components/Account";
+import { SignedInAs } from "@components/Account";
 import { LogoMark } from "@components/Logo";
 import { MenuBar } from "@components/MenuBar";
 import { NAV_ITEMS } from "@components/nav";
-import { PAGE_WIDTH } from "@components/Page";
+import { PAGE_WIDTH } from "@components/pageWidth";
 import { cn } from "@components/ui/cn";
+import { useAccount } from "@components/useAccount";
 import { useSetupProgress } from "@lib/setupProgress";
 
 export function AppShell({ children }: { children: ReactNode }) {

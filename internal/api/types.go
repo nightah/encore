@@ -675,6 +675,70 @@ type RequestPage struct {
 	NextBefore *int64           `json:"next_before" doc:"Pass as before= for the next page; null on the last page"`
 }
 
+// RequestStats are the usage stats counted from the request log.
+type RequestStats struct {
+	Days      int            `json:"days" doc:"How many days were asked for"`
+	Timezone  string         `json:"timezone" doc:"The IANA time zone days and hours are counted in: locale.timezone, else the server's, named by its offset from UTC (UTC+11:00) when it has no name"`
+	Bucket    string         `json:"bucket" enum:"hour,day" doc:"What each over_time entry counts: an hour for the last 24 hours, else a day"`
+	From      time.Time      `json:"from" doc:"The start of the first over_time entry"`
+	To        time.Time      `json:"to" doc:"When the stats were counted; requests up to then are included"`
+	Total     int            `json:"total"`
+	Failed    int            `json:"failed" doc:"Requests that ended in an error, an unlinked Echo's included"`
+	OverTime  []StatsBucket  `json:"over_time" doc:"One entry per hour or day from from to to, oldest first, those with no requests included"`
+	HourOfDay []StatsHour    `json:"hour_of_day" doc:"Requests by the hour of the day they came in, 24 entries from hour 0"`
+	Outcomes  []StatsOutcome `json:"outcomes" doc:"Requests per outcome, most first; outcomes no request had are left out"`
+	Intents   []StatsCount   `json:"intents" doc:"The 10 most used intents, most first"`
+	Titles    []StatsCount   `json:"titles" doc:"The 10 most asked-for titles, most first. A played request counts under the title it played, any other under what Alexa heard, except one Encore answered with a question, whose answer counts instead; spellings that differ only in case count as one"`
+	Devices   []StatsDevice  `json:"devices" doc:"Requests per Echo device, most first"`
+	Rooms     []StatsRoom    `json:"rooms" doc:"Requests per room the Echo devices are in, most first"`
+}
+
+// StatsBucket counts the requests in an hour or a day.
+type StatsBucket struct {
+	Start  time.Time `json:"start"`
+	Local  string    `json:"local" doc:"The start as wall-clock time in timezone, YYYY-MM-DDTHH:MM, for labels"`
+	Total  int       `json:"total"`
+	Failed int       `json:"failed"`
+}
+
+// StatsHour counts the requests in one hour of the day, over every day counted.
+type StatsHour struct {
+	Hour   int `json:"hour" minimum:"0" maximum:"23"`
+	Total  int `json:"total"`
+	Failed int `json:"failed"`
+}
+
+// StatsOutcome counts the requests with one outcome.
+type StatsOutcome struct {
+	Outcome string `json:"outcome" enum:"played,asked,not_found,unlinked,error,ok"`
+	Total   int    `json:"total"`
+}
+
+// StatsCount counts the requests for an intent or a title.
+type StatsCount struct {
+	Name   string `json:"name"`
+	Total  int    `json:"total"`
+	Failed int    `json:"failed"`
+}
+
+// StatsDevice counts one Echo device's requests.
+type StatsDevice struct {
+	DeviceID *int64 `json:"device_id" doc:"The Echo device's ID in /devices; null counts every Echo Encore no longer knows"`
+	Name     string `json:"name" doc:"The device's name; empty when it has none"`
+	RoomID   *int64 `json:"room_id" doc:"The room it is in; null for none"`
+	Room     string `json:"room"`
+	Total    int    `json:"total"`
+	Failed   int    `json:"failed"`
+}
+
+// StatsRoom counts the requests from the Echo devices in one room.
+type StatsRoom struct {
+	RoomID *int64 `json:"room_id" doc:"The room's ID in /rooms; null counts the Echos in no room"`
+	Name   string `json:"name"`
+	Total  int    `json:"total"`
+	Failed int    `json:"failed"`
+}
+
 // Replay is a dry run of a logged request against the current index.
 type Replay struct {
 	Speech    string          `json:"speech"`

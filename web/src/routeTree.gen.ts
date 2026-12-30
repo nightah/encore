@@ -19,6 +19,7 @@ import { Route as ShellKodiRouteImport } from './routes/_shell/kodi'
 import { Route as ShellLibraryRouteImport } from './routes/_shell/library'
 import { Route as ShellRequestLogRouteImport } from './routes/_shell/request-log'
 import { Route as ShellSettingsRouteImport } from './routes/_shell/settings'
+import { Route as ShellRequestLogStatsRouteImport } from './routes/_shell/request-log_.stats'
 
 const ShellRoute = ShellRouteImport.update({
   id: '/_shell',
@@ -69,6 +70,11 @@ const ShellSettingsRoute = ShellSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => ShellRoute,
 } as any)
+const ShellRequestLogStatsRoute = ShellRequestLogStatsRouteImport.update({
+  id: '/request-log_/stats',
+  path: '/request-log/stats',
+  getParentRoute: () => ShellRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof ShellIndexRoute
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/library': typeof ShellLibraryRoute
   '/request-log': typeof ShellRequestLogRoute
   '/settings': typeof ShellSettingsRoute
+  '/request-log/stats': typeof ShellRequestLogStatsRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/request-log': typeof ShellRequestLogRoute
   '/settings': typeof ShellSettingsRoute
   '/': typeof ShellIndexRoute
+  '/request-log/stats': typeof ShellRequestLogStatsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/_shell/request-log': typeof ShellRequestLogRoute
   '/_shell/settings': typeof ShellSettingsRoute
   '/_shell/': typeof ShellIndexRoute
+  '/_shell/request-log_/stats': typeof ShellRequestLogStatsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/library'
     | '/request-log'
     | '/settings'
+    | '/request-log/stats'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/request-log'
     | '/settings'
     | '/'
+    | '/request-log/stats'
   id:
     | '__root__'
     | '/_shell'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/_shell/request-log'
     | '/_shell/settings'
     | '/_shell/'
+    | '/_shell/request-log_/stats'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -220,6 +232,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellSettingsRouteImport
       parentRoute: typeof ShellRoute
     }
+    '/_shell/request-log_/stats': {
+      id: '/_shell/request-log_/stats'
+      path: '/request-log/stats'
+      fullPath: '/request-log/stats'
+      preLoaderRoute: typeof ShellRequestLogStatsRouteImport
+      parentRoute: typeof ShellRoute
+    }
   }
 }
 
@@ -231,6 +250,7 @@ interface ShellRouteChildren {
   ShellRequestLogRoute: typeof ShellRequestLogRoute
   ShellSettingsRoute: typeof ShellSettingsRoute
   ShellIndexRoute: typeof ShellIndexRoute
+  ShellRequestLogStatsRoute: typeof ShellRequestLogStatsRoute
 }
 
 const ShellRouteChildren: ShellRouteChildren = {
@@ -241,6 +261,7 @@ const ShellRouteChildren: ShellRouteChildren = {
   ShellRequestLogRoute: ShellRequestLogRoute,
   ShellSettingsRoute: ShellSettingsRoute,
   ShellIndexRoute: ShellIndexRoute,
+  ShellRequestLogStatsRoute: ShellRequestLogStatsRoute,
 }
 
 const ShellRouteWithChildren = ShellRoute._addFileChildren(ShellRouteChildren)

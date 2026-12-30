@@ -5,7 +5,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { useTranslation } from "react-i18next";
 
 import { ApiError, errorMessage } from "@api/client";
-import type { LocaleInvocation, Privacy } from "@api/generated/model";
+import type { Privacy } from "@api/generated/model";
 import {
   skillSettingsFrom,
   useActiveDeploy,
@@ -20,6 +20,7 @@ import { Checkbox, FieldGrid } from "@components/ui/Field";
 import { InfoTip } from "@components/ui/InfoTip";
 import { Progress } from "@components/ui/Meter";
 import { Callout } from "@components/ui/States";
+import { type Invocation, spokenElsewhere } from "@features/setup/invocation";
 import { StepFooter, StepHeading, StepPending, type StepProps } from "@features/setup/shared";
 import { CONTENT, type Content, toggleContent } from "@features/skill/content";
 import { deployFraction } from "@features/skill/timeline";
@@ -35,8 +36,6 @@ const PRIVACY_QUESTIONS: Array<keyof Privacy> = [
 ];
 
 type Answers = Record<keyof Privacy, boolean | null>;
-
-type Invocation = "encore" | "kodi";
 
 export function DeployStep({ nav }: StepProps) {
   const { t } = useTranslation("setup");
@@ -287,23 +286,6 @@ function YesNo({
       </RadioGroup>
     </div>
   );
-}
-
-/** The enabled locales that say the chosen invocation differently (French says kodi for both, Japanese writes it in katakana), grouped by what they say, in locale order. */
-export function spokenElsewhere(
-  invocations: readonly LocaleInvocation[],
-  enabled: readonly string[],
-  choice: Invocation,
-): { name: string; locales: string[] }[] {
-  const out: { name: string; locales: string[] }[] = [];
-  for (const entry of invocations) {
-    const name = entry[choice];
-    if (!enabled.includes(entry.locale) || name === choice) continue;
-    const group = out.find((g) => g.name === name);
-    if (group) group.locales.push(entry.locale);
-    else out.push({ locales: [entry.locale], name });
-  }
-  return out;
 }
 
 /** The invocation name: encore or kodi, nothing else. */

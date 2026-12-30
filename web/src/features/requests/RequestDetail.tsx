@@ -11,8 +11,9 @@ import {
   type Via,
 } from "@api/generated/model";
 import { useReplayRequest, useRequest } from "@api/requests";
-import { Heard, requestSource } from "@components/Heard";
+import { Heard } from "@components/Heard";
 import { KindPill } from "@components/KindPill";
+import { requestSource } from "@components/requestLabels";
 import { Button } from "@components/ui/Button";
 import { Label } from "@components/ui/Card";
 import { cn } from "@components/ui/cn";

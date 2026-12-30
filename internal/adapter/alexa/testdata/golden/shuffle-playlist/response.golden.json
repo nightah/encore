@@ -5,6 +5,11 @@
       "type": "PlainText",
       "text": "Shuffling the playlist Road Trip."
     },
+    "card": {
+      "type": "Simple",
+      "title": "Encore",
+      "content": "Shuffling the playlist Road Trip."
+    },
     "shouldEndSession": true
   }
 }

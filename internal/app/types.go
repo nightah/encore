@@ -309,6 +309,7 @@ type loggedMatch struct {
 	Candidates []loggedCandidate `json:"candidates,omitempty"`
 	Error      string            `json:"error,omitempty"`
 	Note       string            `json:"note,omitempty"`
+	Played     string            `json:"played,omitempty"`
 }
 
 type loggedVia struct {

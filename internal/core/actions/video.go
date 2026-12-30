@@ -397,6 +397,14 @@ func (s *Service) RandomShow(ctx context.Context, t Target, genre string, progre
 	return s.playItem(ctx, t, ep, progress)
 }
 
+// played is a success that started doc playing as a whole, rather than one item of it.
+func played(doc match.Doc, msg Message) Outcome {
+	o := done(msg)
+	o.Played = &media.Item{Kind: doc.Ref.Kind, ID: doc.Ref.ID, Title: doc.Title}
+
+	return o
+}
+
 // ShuffleShow plays a show's episodes in random order.
 func (s *Service) ShuffleShow(ctx context.Context, t Target, show string, progress Progress) Outcome {
 	doc, o := s.show(ctx, t, show)
@@ -411,7 +419,7 @@ func (s *Service) ShuffleShow(ctx context.Context, t Target, show string, progre
 		return failure(t, err)
 	}
 
-	return done(say("playback.shuffling", map[string]string{"title": doc.Title}))
+	return played(doc, say("playback.shuffling", map[string]string{"title": doc.Title}))
 }
 
 // Binge queues every remaining unwatched episode of a show, from the next one on, capped at the queue limit.

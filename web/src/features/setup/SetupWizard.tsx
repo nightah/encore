@@ -7,13 +7,14 @@ import { Trans, useTranslation } from "react-i18next";
 import { useAuthState } from "@api/auth";
 import { AuthFrame } from "@components/AuthFrame";
 import { cn, focusRing } from "@components/ui/cn";
-import { STEPS, type StepNav } from "@features/setup/shared";
+import type { StepNav } from "@features/setup/shared";
 import { AddressStep } from "@features/setup/steps/AddressStep";
 import { AdminStep } from "@features/setup/steps/AdminStep";
 import { AmazonStep } from "@features/setup/steps/AmazonStep";
 import { DeployStep } from "@features/setup/steps/DeployStep";
 import { HelloStep } from "@features/setup/steps/HelloStep";
 import { KodiStep } from "@features/setup/steps/KodiStep";
+import { STEPS } from "@features/setup/wizardSteps";
 import { clearSetupProgress, getSetupProgress, saveSetupProgress } from "@lib/setupProgress";
 
 const STEP_COMPONENTS = [AdminStep, AddressStep, KodiStep, AmazonStep, DeployStep, HelloStep];

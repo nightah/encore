@@ -71,6 +71,50 @@
     "retention": "last 500 requests or 7 days kept"
   },
   "newRequest": "New request from {{device}}{{heard}}",
+  "stats": {
+    "busiestHour": "Busiest hour",
+    "chart": {
+      "failed": "Failed",
+      "period": "Period",
+      "requests": "Requests"
+    },
+    "description": "Counted from the request log. Requests from Amazon's simulator during a deploy are left out.",
+    "devices": {
+      "forgotten": "Forgotten Echos",
+      "title": "Echo devices",
+      "unnamed": "Unnamed Echo"
+    },
+    "empty": {
+      "body": "Nothing was asked in this range. Requests show up here as Echos talk to Encore.",
+      "title": "No requests yet"
+    },
+    "failed": "Failed",
+    "hourOfDay": {
+      "hour": "Hour",
+      "title": "By hour of day"
+    },
+    "intents": "Most used intents",
+    "link": "Usage stats",
+    "loading": "Counting requests…",
+    "outcomes": "Outcomes",
+    "overTime": "Requests over time",
+    "range": {
+      "day": "24 hours",
+      "label": "Range",
+      "threeDays": "3 days",
+      "week": "7 days"
+    },
+    "requests": "Requests",
+    "rooms": {
+      "none": "No room",
+      "title": "Rooms"
+    },
+    "share": "{{value}} of {{total}}",
+    "success": "Success rate",
+    "title": "Usage stats",
+    "titles": "Most requested titles",
+    "zone": "Days and hours are in {{timezone}} time."
+  },
   "title": "Request log",
   "unnamedDevice": "an unnamed Echo"
 }

@@ -2,14 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import i18n from "@i18n/index";
 import {
+  formatBucket,
   formatClock,
   formatDate,
   formatDayOrClock,
   formatDuration,
+  formatHour,
   formatLanguage,
   formatList,
   formatMegabytes,
   formatNumber,
+  formatPercent,
   formatPosition,
   formatRelative,
   formatScore,
@@ -215,5 +218,26 @@ describe("hostPort", () => {
   it("returns anything that isn't a URL unchanged", () => {
     expect(hostPort("not a url")).toBe("not a url");
     expect(hostPort("")).toBe("");
+  });
+});
+
+describe("formatPercent", () => {
+  it("rounds to a whole percent", () => {
+    expect(formatPercent(0.904)).toBe("90%");
+    expect(formatPercent(1)).toBe("100%");
+  });
+});
+
+describe("formatBucket", () => {
+  it("reads a bucket's wall clock as the server sent it, whatever the browser's zone", () => {
+    expect(formatBucket("2026-11-12T00:00", "hour")).toBe("00:00");
+    expect(formatBucket("2026-11-12T00:00", "day")).toBe("Thu 12 Nov");
+    expect(formatBucket("2026-11-12T00:00", "day", true)).toBe("12");
+    expect(formatBucket("2026-11-11T23:30", "hour")).toBe("23:30");
+  });
+
+  it("formats an hour of the day", () => {
+    expect(formatHour(0)).toBe("00:00");
+    expect(formatHour(14)).toBe("14:00");
   });
 });

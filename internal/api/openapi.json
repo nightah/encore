@@ -2765,6 +2765,113 @@
         ],
         "type": "object"
       },
+      "RequestStats": {
+        "additionalProperties": false,
+        "properties": {
+          "bucket": {
+            "description": "What each over_time entry counts: an hour for the last 24 hours, else a day",
+            "enum": [
+              "hour",
+              "day"
+            ],
+            "type": "string"
+          },
+          "days": {
+            "description": "How many days were asked for",
+            "format": "int64",
+            "type": "integer"
+          },
+          "devices": {
+            "description": "Requests per Echo device, most first",
+            "items": {
+              "$ref": "#/components/schemas/StatsDevice"
+            },
+            "type": "array"
+          },
+          "failed": {
+            "description": "Requests that ended in an error, an unlinked Echo's included",
+            "format": "int64",
+            "type": "integer"
+          },
+          "from": {
+            "description": "The start of the first over_time entry",
+            "format": "date-time",
+            "type": "string"
+          },
+          "hour_of_day": {
+            "description": "Requests by the hour of the day they came in, 24 entries from hour 0",
+            "items": {
+              "$ref": "#/components/schemas/StatsHour"
+            },
+            "type": "array"
+          },
+          "intents": {
+            "description": "The 10 most used intents, most first",
+            "items": {
+              "$ref": "#/components/schemas/StatsCount"
+            },
+            "type": "array"
+          },
+          "outcomes": {
+            "description": "Requests per outcome, most first; outcomes no request had are left out",
+            "items": {
+              "$ref": "#/components/schemas/StatsOutcome"
+            },
+            "type": "array"
+          },
+          "over_time": {
+            "description": "One entry per hour or day from from to to, oldest first, those with no requests included",
+            "items": {
+              "$ref": "#/components/schemas/StatsBucket"
+            },
+            "type": "array"
+          },
+          "rooms": {
+            "description": "Requests per room the Echo devices are in, most first",
+            "items": {
+              "$ref": "#/components/schemas/StatsRoom"
+            },
+            "type": "array"
+          },
+          "timezone": {
+            "description": "The IANA time zone days and hours are counted in: locale.timezone, else the server's, named by its offset from UTC (UTC+11:00) when it has no name",
+            "type": "string"
+          },
+          "titles": {
+            "description": "The 10 most asked-for titles, most first. A played request counts under the title it played, any other under what Alexa heard, except one Encore answered with a question, whose answer counts instead; spellings that differ only in case count as one",
+            "items": {
+              "$ref": "#/components/schemas/StatsCount"
+            },
+            "type": "array"
+          },
+          "to": {
+            "description": "When the stats were counted; requests up to then are included",
+            "format": "date-time",
+            "type": "string"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days",
+          "timezone",
+          "bucket",
+          "from",
+          "to",
+          "total",
+          "failed",
+          "over_time",
+          "hour_of_day",
+          "outcomes",
+          "intents",
+          "titles",
+          "devices",
+          "rooms"
+        ],
+        "type": "object"
+      },
       "RequestSummary": {
         "additionalProperties": false,
         "properties": {
@@ -3503,6 +3610,182 @@
         },
         "required": [
           "instance_id"
+        ],
+        "type": "object"
+      },
+      "StatsBucket": {
+        "additionalProperties": false,
+        "properties": {
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "local": {
+            "description": "The start as wall-clock time in timezone, YYYY-MM-DDTHH:MM, for labels",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "local",
+          "total",
+          "failed"
+        ],
+        "type": "object"
+      },
+      "StatsCount": {
+        "additionalProperties": false,
+        "properties": {
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "total",
+          "failed"
+        ],
+        "type": "object"
+      },
+      "StatsDevice": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "description": "The Echo device's ID in /devices; null counts every Echo Encore no longer knows",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "description": "The device's name; empty when it has none",
+            "type": "string"
+          },
+          "room": {
+            "type": "string"
+          },
+          "room_id": {
+            "description": "The room it is in; null for none",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "device_id",
+          "name",
+          "room_id",
+          "room",
+          "total",
+          "failed"
+        ],
+        "type": "object"
+      },
+      "StatsHour": {
+        "additionalProperties": false,
+        "properties": {
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "hour": {
+            "format": "int64",
+            "maximum": 23,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hour",
+          "total",
+          "failed"
+        ],
+        "type": "object"
+      },
+      "StatsOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "enum": [
+              "played",
+              "asked",
+              "not_found",
+              "unlinked",
+              "error",
+              "ok"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "outcome",
+          "total"
+        ],
+        "type": "object"
+      },
+      "StatsRoom": {
+        "additionalProperties": false,
+        "properties": {
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "room_id": {
+            "description": "The room's ID in /rooms; null counts the Echos in no room",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "room_id",
+          "name",
+          "total",
+          "failed"
         ],
         "type": "object"
       },
@@ -5831,6 +6114,59 @@
           }
         ],
         "summary": "List handled Alexa requests",
+        "tags": [
+          "requests"
+        ]
+      }
+    },
+    "/api/v1/requests/stats": {
+      "get": {
+        "description": "Counts the requests Echos sent over the last days of the request log: per hour or day, per hour of the day, per outcome, intent, title, Echo device and room. Days and hours are the configured time zone's. The simulator's requests during deploy smoke tests are left out. The log keeps at most 500 requests, so a busy household's older days may be cut short.",
+        "operationId": "getRequestStats",
+        "parameters": [
+          {
+            "description": "How many days to count. 1 counts the last 24 hours by the hour; more count whole days by the day, today included",
+            "explode": false,
+            "in": "query",
+            "name": "days",
+            "schema": {
+              "default": 7,
+              "description": "How many days to count. 1 counts the last 24 hours by the hour; more count whole days by the day, today included",
+              "format": "int64",
+              "maximum": 7,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestStats"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "Usage stats from the request log",
         "tags": [
           "requests"
         ]

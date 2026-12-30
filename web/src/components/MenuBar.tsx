@@ -5,11 +5,12 @@ import { Link, useMatchRoute } from "@tanstack/react-router";
 import { ArrowDownUp, Ellipsis, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { SignedInAs, useAccount } from "@components/Account";
+import { SignedInAs } from "@components/Account";
 import { ArrangeMenu } from "@components/ArrangeMenu";
 import { useMenuBar } from "@components/menuBar";
 import { NAV_ITEMS, type NavItem } from "@components/nav";
 import { cn, focusRing } from "@components/ui/cn";
+import { useAccount } from "@components/useAccount";
 import { type ThemePreference, useTheme } from "@theme/store";
 
 const THEMES: readonly ThemePreference[] = ["light", "dark", "system"];

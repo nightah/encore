@@ -1,5 +1,6 @@
 import type { RequestSummary } from "@api/generated/model";
-import { Heard, requestSource } from "@components/Heard";
+import { Heard } from "@components/Heard";
+import { requestSource } from "@components/requestLabels";
 import { outcomeChip } from "@components/status";
 import { Chip } from "@components/ui/Chip";
 import { cn } from "@components/ui/cn";

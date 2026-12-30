@@ -5,6 +5,11 @@
       "type": "PlainText",
       "text": "Playing Queen."
     },
+    "card": {
+      "type": "Simple",
+      "title": "Encore",
+      "content": "Playing Queen."
+    },
     "shouldEndSession": true
   }
 }

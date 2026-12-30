@@ -5,7 +5,14 @@
  * The contract between Encore's web interface and its server. See https://nightah.github.io/encore/reference/api/.
  * OpenAPI spec version: 1
  */
-import type { ListRequestsParams, Replay, RequestDetail, RequestPage } from "@api/generated/model";
+import type {
+  GetRequestStatsParams,
+  ListRequestsParams,
+  Replay,
+  RequestDetail,
+  RequestPage,
+  RequestStats,
+} from "@api/generated/model";
 import { orvalFetch } from "@api/orvalFetch.ts";
 
 export const getListRequestsUrl = (params?: ListRequestsParams) => {
@@ -30,6 +37,34 @@ export const listRequests = async (
   options?: Parameters<typeof orvalFetch>[1],
 ): Promise<RequestPage> => {
   return orvalFetch<RequestPage>(getListRequestsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetRequestStatsUrl = (params?: GetRequestStatsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/requests/stats?${stringifiedParams}` : `/api/v1/requests/stats`;
+};
+
+/**
+ * Counts the requests Echos sent over the last days of the request log: per hour or day, per hour of the day, per outcome, intent, title, Echo device and room. Days and hours are the configured time zone's. The simulator's requests during deploy smoke tests are left out. The log keeps at most 500 requests, so a busy household's older days may be cut short.
+ * @summary Usage stats from the request log
+ */
+export const getRequestStats = async (
+  params?: GetRequestStatsParams,
+  options?: Parameters<typeof orvalFetch>[1],
+): Promise<RequestStats> => {
+  return orvalFetch<RequestStats>(getGetRequestStatsUrl(params), {
     ...options,
     method: "GET",
   });

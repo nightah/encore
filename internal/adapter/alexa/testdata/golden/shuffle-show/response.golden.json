@@ -5,6 +5,11 @@
       "type": "PlainText",
       "text": "Shuffling Severance."
     },
+    "card": {
+      "type": "Simple",
+      "title": "Encore",
+      "content": "Shuffling Severance."
+    },
     "shouldEndSession": true
   }
 }
