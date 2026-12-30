@@ -85,6 +85,29 @@
     "synced": "{{when}}に同期",
     "episodes_other": "{{count, number}} エピソード"
   },
+  "unmatched": {
+    "addAlias": "",
+    "aliasFor": "",
+    "aliasLabel": "",
+    "body": "",
+    "cancel": "",
+    "dismiss": "",
+    "dismissLabel": "",
+    "more": "",
+    "noCandidates": "",
+    "nothing": "",
+    "noWords": "",
+    "reasons": {
+      "fallback": "",
+      "low_confidence": "",
+      "not_found": "",
+      "reprompts": ""
+    },
+    "save": "",
+    "title": "",
+    "viewRequest": "",
+    "seen_other": ""
+  },
   "verdict": {
     "ask": "確認する",
     "not_found": "見つかりません",
