@@ -10,6 +10,7 @@
     },
     "copied": "Copié",
     "copy": "Copier le JSON",
+    "fixInLibrary": "",
     "intent": "Intent",
     "kodiCalls": "Appels Kodi",
     "loading": "Chargement de la requête…",
@@ -71,6 +72,50 @@
     "retention": "500 dernières requêtes ou 7 jours conservés"
   },
   "newRequest": "Nouvelle requête de {{device}}{{heard}}",
+  "stats": {
+    "busiestHour": "",
+    "chart": {
+      "failed": "",
+      "period": "",
+      "requests": ""
+    },
+    "description": "",
+    "devices": {
+      "forgotten": "",
+      "title": "",
+      "unnamed": ""
+    },
+    "empty": {
+      "body": "",
+      "title": ""
+    },
+    "failed": "",
+    "hourOfDay": {
+      "hour": "",
+      "title": ""
+    },
+    "intents": "",
+    "link": "",
+    "loading": "",
+    "outcomes": "",
+    "overTime": "",
+    "range": {
+      "day": "",
+      "label": "",
+      "threeDays": "",
+      "week": ""
+    },
+    "requests": "",
+    "rooms": {
+      "none": "",
+      "title": ""
+    },
+    "share": "",
+    "success": "",
+    "title": "",
+    "titles": "",
+    "zone": ""
+  },
   "title": "Journal des requêtes",
   "unnamedDevice": "un Echo sans nom"
 }
