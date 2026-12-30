@@ -1,25 +1,18 @@
 package alexa
 
 import (
-	"log/slog"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nightah/encore/i18n"
 	"github.com/nightah/encore/internal/core/media"
-	"github.com/nightah/encore/internal/skillmodel"
 )
 
 func shippedSpeech(t *testing.T) *Speech {
 	t.Helper()
 
-	src, err := skillmodel.Load(i18n.FS)
-	require.NoError(t, err)
-
-	speech, err := NewSpeech(src, slog.New(slog.DiscardHandler))
-	require.NoError(t, err)
+	speech := sharedSpeech(t)
 
 	return speech
 }

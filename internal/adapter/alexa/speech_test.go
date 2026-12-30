@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
 
-	"github.com/nightah/encore/i18n"
 	"github.com/nightah/encore/internal/core/actions"
 	"github.com/nightah/encore/internal/core/media"
 	"github.com/nightah/encore/internal/skillmodel"
@@ -242,11 +241,7 @@ func TestAnswersAndLastShowFallBackToTheFallbackLocale(t *testing.T) {
 }
 
 func TestRenderDropsAStopAfterANameEndingInOne(t *testing.T) {
-	src, err := skillmodel.Load(i18n.FS)
-	require.NoError(t, err)
-
-	s, err := NewSpeech(src, slog.New(slog.DiscardHandler))
-	require.NoError(t, err)
+	s := sharedSpeech(t)
 
 	switching := func(channel string) actions.Message {
 		return actions.Message{ID: "livetv.switching", Params: map[string]string{"channel": channel}}
@@ -274,11 +269,7 @@ func TestRenderDropsAStopAfterANameEndingInOne(t *testing.T) {
 }
 
 func TestWithoutLeadIn(t *testing.T) {
-	src, err := skillmodel.Load(i18n.FS)
-	require.NoError(t, err)
-
-	s, err := NewSpeech(src, slog.New(slog.DiscardHandler))
-	require.NoError(t, err)
+	s := sharedSpeech(t)
 
 	movie := func(name, value string, more ...Slot) Intent {
 		slots := map[string]Slot{"Movie": {Name: "Movie", Value: value}}

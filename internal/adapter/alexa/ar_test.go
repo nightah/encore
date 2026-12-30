@@ -70,11 +70,7 @@ func TestSpokenListArabic(t *testing.T) {
 }
 
 func TestRenderArabic(t *testing.T) {
-	src, err := skillmodel.Load(i18n.FS)
-	require.NoError(t, err)
-
-	speech, err := NewSpeech(src, slog.New(slog.DiscardHandler))
-	require.NoError(t, err)
+	speech := sharedSpeech(t)
 
 	testCases := []struct {
 		name     string
@@ -94,11 +90,7 @@ func TestRenderArabic(t *testing.T) {
 }
 
 func TestRoomSplitsArabic(t *testing.T) {
-	src, err := skillmodel.Load(i18n.FS)
-	require.NoError(t, err)
-
-	speech, err := NewSpeech(src, slog.New(slog.DiscardHandler))
-	require.NoError(t, err)
+	speech := sharedSpeech(t)
 
 	testCases := []struct {
 		name     string
@@ -120,11 +112,7 @@ func TestRoomSplitsArabic(t *testing.T) {
 }
 
 func TestReinterpretArabic(t *testing.T) {
-	src, err := skillmodel.Load(i18n.FS)
-	require.NoError(t, err)
-
-	speech, err := NewSpeech(src, slog.New(slog.DiscardHandler))
-	require.NoError(t, err)
+	speech := sharedSpeech(t)
 
 	type want struct {
 		intent string
