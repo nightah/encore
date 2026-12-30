@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/nightah/encore/internal/core/library"
 	"github.com/nightah/encore/internal/core/livetv"
@@ -112,7 +114,7 @@ func (a *App) titleAliases(ctx context.Context, members []int64, kind media.Kind
 	return out, nil
 }
 
-// channelValues are the channel names of the Kodi instances with live TV, once each, when the skill plays live TV. An instance that can't list them in time is left out rather than failing the deploy: custom slots take unlisted names anyway.
+// channelValues are the channel names of the Kodi instances with live TV, once each, when the skill plays live TV. An instance that can't list them adds those it last did rather than failing the deploy: custom slots take unlisted names anyway.
 func (a *App) channelValues(ctx context.Context) []skillmodel.SlotValue {
 	if !slices.Contains(a.voiceSettings(ctx).Content, string(media.ContentLiveTV)) {
 		return nil
@@ -127,19 +129,21 @@ func (a *App) channelValues(ctx context.Context) []skillmodel.SlotValue {
 
 	slices.SortFunc(instances, func(x, y *Instance) int { return cmp.Compare(x.id, y.id) })
 
+	names := make([][]string, len(instances))
+
+	var wg sync.WaitGroup
+	for i, inst := range instances {
+		wg.Go(func() { names[i] = inst.channelNames(ctx) })
+	}
+
+	wg.Wait()
+
 	var out []skillmodel.SlotValue
 
 	seen := map[string]bool{}
 
-	for _, inst := range instances {
-		names, err := inst.channelNames(ctx)
-		if err != nil {
-			inst.log.DebugContext(ctx, "no channels for the skill model", "error", err)
-
-			continue
-		}
-
-		for _, n := range names {
+	for i, inst := range instances {
+		for _, n := range names[i] {
 			if key := strings.ToLower(n); !seen[key] {
 				seen[key] = true
 				// As it's spoken too, so Alexa knows "nine go" for 9Go! and "racing dot com" for Racing.com.
@@ -155,15 +159,61 @@ func (a *App) channelValues(ctx context.Context) []skillmodel.SlotValue {
 	return out[:min(len(out), channelLimit)]
 }
 
-func (i *Instance) channelNames(ctx context.Context) ([]string, error) {
+// channelNames returns the channel names the instance last listed, asking it again in the background once they are channelRefresh old. Only the first listing is waited for: the web interface builds the skill model to show whether it needs a deploy, and an instance that is switched off mustn't hold that up or change the answer.
+func (i *Instance) channelNames(ctx context.Context) []string {
+	c := &i.channels
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if c.listing == nil && (c.listedAt.IsZero() || time.Since(c.listedAt) >= channelRefresh) {
+		c.listing = make(chan struct{})
+
+		go i.listChannels(context.WithoutCancel(ctx))
+	}
+
+	if c.listedAt.IsZero() {
+		listing := c.listing
+
+		c.mu.Unlock()
+
+		select {
+		case <-listing:
+		case <-ctx.Done():
+		}
+
+		c.mu.Lock()
+	}
+
+	return c.names
+}
+
+func (i *Instance) listChannels(ctx context.Context) {
 	ctx, cancel := context.WithTimeout(ctx, channelWait)
 	defer cancel()
 
-	if ok, err := i.Guide.Available(ctx); err != nil || !ok {
-		return nil, err
+	var names []string
+
+	ok, err := i.Guide.Available(ctx)
+	if ok {
+		names, err = i.Guide.Names(ctx)
 	}
 
-	return i.Guide.Names(ctx)
+	c := &i.channels
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if err == nil || livetv.IsNoLiveTV(err) {
+		c.names = names
+	} else {
+		i.log.DebugContext(ctx, "listing channels for the skill model", "error", err)
+	}
+
+	c.listedAt = time.Now()
+
+	close(c.listing)
+	c.listing = nil
 }
 
 func (a *App) roomValues(ctx context.Context) ([]skillmodel.SlotValue, error) {

@@ -71,11 +71,23 @@ type Instance struct {
 	log   *slog.Logger
 	db    *store.DB
 
+	channels channelList
+
 	// screen is the largest picture the display shows, as last read from Kodi; it starts from Record's.
 	screen atomic.Pointer[media.Screen]
 
 	cancel context.CancelFunc
 	done   chan struct{}
+}
+
+// channelList is the live TV channel names an instance last listed for the skill model.
+type channelList struct {
+	mu    sync.Mutex
+	names []string
+	// listedAt is when the last attempt ended, whether or not the instance answered.
+	listedAt time.Time
+	// listing is closed when the attempt under way ends; nil when there is none.
+	listing chan struct{}
 }
 
 // LibraryCounts are the sizes of an instance's library.
