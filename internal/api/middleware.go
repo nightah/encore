@@ -40,6 +40,10 @@ func (a *API) middleware(ctx huma.Context, next func(huma.Context)) {
 		_ = huma.WriteErr(a.humaAPI, ctx, http.StatusForbidden, err.Error())
 
 		return
+	case err != nil && r.Context().Err() != nil:
+		_ = huma.WriteErr(a.humaAPI, ctx, 499, "request cancelled")
+
+		return
 	case err != nil:
 		a.log.Error("authenticating request", "path", r.URL.Path, "error", err)
 		_ = huma.WriteErr(a.humaAPI, ctx, http.StatusInternalServerError, "internal error")

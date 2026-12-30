@@ -70,6 +70,9 @@ type Catalog struct {
 	hooksMu  sync.Mutex
 	hooks    map[int]ChangeFunc
 	nextHook int
+
+	// offline is whether the last pass found the backend unreachable; only Run's goroutine uses it.
+	offline bool
 }
 
 // Snapshot is a catalog's state in a plain, serialisable form, for persisting between restarts.

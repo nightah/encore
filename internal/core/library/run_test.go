@@ -3,7 +3,9 @@ package library
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"testing"
 	"testing/synctest"
@@ -160,6 +162,56 @@ func TestRunWarnsAboutAFailedPeriodicDelta(t *testing.T) {
 
 		assert.Positive(t, b.count("RecentlyAdded"))
 		assert.Contains(t, logs.String(), "periodic library delta failed")
+	})
+}
+
+func TestRunWarnsOncePerOutage(t *testing.T) {
+	const warning = `level=WARN msg="library backend unreachable" error="media: backend unreachable: no route to host"`
+
+	synctest.Test(t, func(t *testing.T) {
+		offline := fmt.Errorf("%w: no route to host", media.ErrUnreachable)
+		setOffline := func(b *fakeBackend, err error) {
+			b.failOn("RecentlyAdded", err)
+			b.mu.Lock()
+			b.fail[media.KindPlaylist] = err
+			b.mu.Unlock()
+		}
+
+		b := seed()
+		c, logs := newLoggedCatalog(b, Options{RefreshInterval: time.Minute})
+
+		startRun(t, c)
+		setOffline(b, offline)
+		time.Sleep(3 * time.Minute)
+		synctest.Wait()
+
+		assert.Equal(t, 1, strings.Count(logs.String(), "level=WARN"), logs.String())
+		assert.Contains(t, logs.String(), warning)
+
+		setOffline(b, nil)
+		time.Sleep(time.Minute)
+		synctest.Wait()
+
+		setOffline(b, offline)
+		time.Sleep(2 * time.Minute)
+		synctest.Wait()
+
+		assert.Equal(t, 2, strings.Count(logs.String(), warning), "a new outage is reported again")
+	})
+}
+
+func TestRunWarnsInFullWhenOnlySomeKindsAreUnreachable(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		b := seed()
+		b.failOn("RecentlyAdded", media.ErrUnreachable)
+		c, logs := newLoggedCatalog(b, Options{RefreshInterval: time.Minute})
+
+		startRun(t, c)
+		time.Sleep(2 * time.Minute)
+		synctest.Wait()
+
+		assert.Equal(t, 2, strings.Count(logs.String(), "periodic library delta failed"), "playlists still load, so the backend is there")
+		assert.NotContains(t, logs.String(), "library backend unreachable")
 	})
 }
 

@@ -2,6 +2,7 @@ package library
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"time"
 
@@ -63,9 +64,7 @@ func (p *pending) take() (full, delta bool, refresh, remove []media.Ref) {
 
 // Run syncs the catalog, then keeps it current from backend events and periodic deltas until ctx is done.
 func (c *Catalog) Run(ctx context.Context) error {
-	if err := c.Sync(ctx); err != nil {
-		c.warn(ctx, "initial library sync incomplete", err)
-	}
+	c.report(ctx, "initial library sync incomplete", c.Sync(ctx))
 
 	p := newPending()
 
@@ -88,9 +87,7 @@ func (c *Catalog) Run(ctx context.Context) error {
 		case <-ctx.Done():
 			return nil
 		case <-tick:
-			if err := c.Delta(ctx); err != nil && ctx.Err() == nil {
-				c.warn(ctx, "periodic library delta failed", err)
-			}
+			c.report(ctx, "periodic library delta failed", c.Delta(ctx))
 		case <-p.signal:
 			// Let a burst of events settle before acting on it.
 			select {
@@ -140,9 +137,7 @@ func (c *Catalog) process(ctx context.Context, p *pending) {
 		c.mu.RUnlock()
 
 		if !recent {
-			if err := c.syncLocked(ctx); err != nil && ctx.Err() == nil {
-				c.warn(ctx, "library resync failed", err)
-			}
+			c.report(ctx, "library resync failed", c.syncLocked(ctx))
 
 			// A full sync covers every pending change.
 			return
@@ -150,9 +145,7 @@ func (c *Catalog) process(ctx context.Context, p *pending) {
 	}
 
 	if delta {
-		if err := c.deltaLocked(ctx); err != nil && ctx.Err() == nil {
-			c.warn(ctx, "library delta failed", err)
-		}
+		c.report(ctx, "library delta failed", c.deltaLocked(ctx))
 	}
 
 	for _, ref := range remove {
@@ -163,6 +156,25 @@ func (c *Catalog) process(ctx context.Context, p *pending) {
 		if err := c.refreshLocked(ctx, ref); err != nil && ctx.Err() == nil {
 			c.warn(ctx, "library item refresh failed", err)
 		}
+	}
+}
+
+// report logs the outcome of a sync or delta if it failed. An unreachable backend is warned about once, until a later pass reaches it.
+func (c *Catalog) report(ctx context.Context, msg string, err error) {
+	if _, offline := errors.AsType[offlineError](err); offline {
+		if !c.offline {
+			c.warn(ctx, "library backend unreachable", err)
+		}
+
+		c.offline = true
+
+		return
+	}
+
+	c.offline = false
+
+	if err != nil {
+		c.warn(ctx, msg, err)
 	}
 }
 
