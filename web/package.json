@@ -24,7 +24,7 @@
     "@fontsource-variable/bricolage-grotesque": "6.0.1",
     "@fontsource-variable/ibm-plex-sans": "6.0.1",
     "@fontsource/ibm-plex-mono": "6.0.1",
-    "@tanstack/react-query": "5.108.11",
+    "@tanstack/react-query": "5.109.0",
     "@tanstack/react-router": "1.172.1",
     "i18next": "27.2.17",
     "lucide-react": "1.96.0",
