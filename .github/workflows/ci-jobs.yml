@@ -74,7 +74,7 @@ jobs:
       - name: hadolint
         run: |
           for f in Dockerfile Dockerfile.goreleaser; do
-            docker run --rm -i hadolint/hadolint:v2.19.0 hadolint - < "$f"
+            docker run --rm -i hadolint/hadolint:v2.20.0 hadolint - < "$f"
           done
 
       # Only what ships: Encore's go.mod and the web interface's production dependencies. Build and test tooling is left out; see .osv-scanner.toml.
@@ -92,7 +92,7 @@ jobs:
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo trufflesecurity/trufflehog:3.101.0 --fail --no-update --log-level=-1 filesystem -x .trufflehog .
 
       - name: typos
-        run: pipx run typos==1.53.0 --format brief
+        run: pipx run typos==1.54.1 --format brief
 
       - name: yamllint
         run: pipx run yamllint==1.38.0 --strict --format github .
