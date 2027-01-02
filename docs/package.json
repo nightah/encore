@@ -12,10 +12,10 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.4",
-    "astro": "7.5.3",
+    "astro": "7.5.5",
     "sharp": "0.35.6",
     "starlight-links-validator": "0.27.2",
-    "starlight-openapi": "0.27.3"
+    "starlight-openapi": "0.27.4"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
